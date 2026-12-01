@@ -95,7 +95,89 @@ const A1_CHAPTERS = [
  'Stress and Strain',
  'Power Transmission'
 ];
-const B1_CHAPTERS = ['Lubrication Principles','Types of Bearings and Lubrication'];
+// Chapter names transcribed from each user's PanGlobal Fourth Class Part B Edition 3.5 PDF table of contents.
+// Source files are not published to GitHub; only the chapter index and original questions appear on this site.
+const B_CHAPTERS = {
+  "B-1": [
+    "Lubrication Principles",
+    "Types of Bearings and Lubrication"
+  ],
+  "B-2": [
+    "Types of Pumps",
+    "Pump Operation and Maintenance",
+    "Introduction to Compressors",
+    "Compressor Operation and Maintenance"
+  ],
+  "B-3": [
+    "Pressure Relief Valves",
+    "Combustion Safety",
+    "Water Level Safety Controls",
+    "Boiler Fittings",
+    "Firing Rate Controls"
+  ],
+  "B-4": [
+    "Boiler Plant Startup",
+    "Boiler Startup",
+    "Boiler Operation",
+    "Operational Checks",
+    "Shutdown Procedures",
+    "Boiler Plant Monitoring and Reporting"
+  ],
+  "B-5": [
+    "Energy Plant Maintenance I",
+    "Energy Plant Maintenance II",
+    "Boiler Maintenance",
+    "Boiler Cleaning"
+  ],
+  "B-6": [
+    "External Boiler Water Treatment",
+    "Internal Boiler Water Treatment",
+    "Condensate Treatment",
+    "Cooling Tower and Condenser Water Treatment",
+    "Recirculating System Water Treatment"
+  ],
+  "B-7": [
+    "Heat Engines and Prime Movers",
+    "Steam Turbines",
+    "Condensers and Cooling Towers",
+    "Gas Turbines",
+    "Internal Combustion Engines"
+  ],
+  "B-8": [
+    "Lighting Systems",
+    "Building Water Systems",
+    "Drainage Systems"
+  ],
+  "B-9": [
+    "Refrigeration Basics",
+    "Compression Refrigeration Systems",
+    "Refrigeration System Control and Operation",
+    "Refrigeration System Operation and Maintenance",
+    "Absorption Refrigeration Systems",
+    "Refrigeration Plant Safety",
+    "Ammonia Refrigeration Safety"
+  ],
+  "B-10": [
+    "Conditioning the Air",
+    "Humidification",
+    "Fans for Air Distribution Systems",
+    "Ventilation and Air Filters",
+    "HVAC Duct Systems",
+    "Types of Coils and Operation"
+  ],
+  "B-11": [
+    "Steam Heating",
+    "Hot Water Heating",
+    "Other Heating Systems",
+    "Cooling Systems and Combination Systems",
+    "Heat Gains and Losses, and Heat Recovery Methods",
+    "HVAC Control Strategy"
+  ],
+  "B-12": [
+    "Common Plant Configurations in Hydrocarbon-centric Industries",
+    "Common Plant Configurations in Energy-Intensive Industries"
+  ]
+};
 const catalog = {
   '4A': {
     name:'Fourth Class — 4A', subtitle:'Part A · 12 textbooks', label:'4A',
@@ -104,7 +186,7 @@ const catalog = {
   },
   '4B': {
     name:'Fourth Class — 4B', subtitle:'Part B · 12 textbooks', label:'4B',
-    books:FOURTH_B.map(([id,title])=>({id,title,edition:'3.5',chapters:id==='B-1'?B1_CHAPTERS.map((title,i)=>({id:`B-1-C${i+1}`,num:i+1,title})):[],status:id==='B-1'?'provisional':'catalog'})),
+    books:FOURTH_B.map(([id,title])=>({id,title,edition:'3.5',chapters:(B_CHAPTERS[id]||[]).map((title,i)=>({id:`${id}-C${i+1}`,num:i+1,title})),status:id==='B-1'?'questions-in-review':'chapters-indexed'})),
     mockPapers:[{id:'4B',label:'4B mock exam',required:100,duration:180}]
   },
   '3': {
@@ -220,7 +302,7 @@ const statCard=()=>{const st=statSummary();return `<section class="panel" aria-l
 function renderHome(){return `<main>${head('Power Engineering Study Hub','Your personal exam preparation dashboard','WELCOME BACK')}${statCard()}
  ${sectionHead('Choose a class','Choose your certification level to start studying')}
  <div class="class-grid">${['4A','4B','3'].map(classCard).join('')}</div>
- <div class="info-banner">${icon('info')} <strong>Build status:</strong> Fourth Class Edition 3.5 book catalogs are in place. Practice questions currently cover <strong>4A → A-1 → Chapters 1 and 2</strong>, plus <strong>4B → B-1 → Chapters 1 and 2 (provisional, awaiting Edition 3.5 comparison)</strong>. We will keep adding reviewed content. Full 100-question mock exams unlock once enough reviewed questions exist.</div></main>`;}
+ <div class="info-banner">${icon('info')} <strong>Build status:</strong> All 12 Fourth Class Part B Edition 3.5 textbook chapter indexes are now in place (55 chapters), based on uploaded textbooks. Practice questions currently cover <strong>4A → A-1 → Chapters 1 and 2</strong>, plus <strong>4B → B-1 → Chapters 1 and 2 (questions under edition review)</strong>. We will keep adding reviewed content. Full 100-question mock exams unlock once enough reviewed questions exist.</div></main>`;}
 function renderStudy(){return `<main>${head('Study library','Choose a class and then find a book, chapter quiz or mock exam','STUDY')}${sectionHead('Explore your classes','4A, 4B and separate Third Class papers')}
  <div class="class-grid">${['4A','4B','3'].map(classCard).join('')}</div>
  ${sectionHead('Textbook references','Official open-learning collection links','book')}
@@ -229,9 +311,9 @@ function bookCard(c,id,kind){let qs=questionsFor({classId:id,bookId:c.id});retur
 function renderBookList(id,view){const c=catalog[id];if(!c)return notFound();const title=view==='chapters'?'Chapter quizzes':'Book quizzes';const filtered=c.books.filter(b=>`${b.id} ${b.title}`.toLowerCase().includes(searchTerm));return `<main>${crumb([{text:c.name,href:`#/class/${id}/books`},{text:title}])}${head(title,`${c.name} · select a textbook to continue`,'STUDY LIBRARY')}
  <div class="control-row"><label for="bookSearch">Find a textbook</label><input id="bookSearch" data-act="search" type="search" placeholder="Search by title or unit (e.g. B-2)" value="${esc(searchTerm)}"></div>
  <div class="list-items" id="filteredBooks">${filtered.map(b=>bookCard(b,id,view)).join('')||'<div class="panel empty-state">No books matched that search.</div>'}</div>
- <div class="info-banner">The titles and textbook counts match BCIT's open-learning catalog. New quizzes will appear here once each chapter's material has been reviewed.</div></main>`;}
+ <div class="info-banner">Part B chapter titles are indexed from all 12 uploaded Edition 3.5 textbooks. More original questions will appear as each chapter is reviewed. Part A and Third Class work remains in progress.</div></main>`;}
 function renderBook(id,bookId){const c=catalog[id],book=c?.books.find(b=>b.id===bookId);if(!book)return notFound();const qs=questionsFor({classId:id,bookId}),chapterCount=book.chapters.filter(ch=>questionsFor({chapterId:ch.id}).length>0).length;return `<main>${crumb([{text:c.name,href:`#/class/${id}/books`},{text:bookId}])}${head(`${book.id} · ${book.title}`,`Edition ${book.edition} · ${qs.length} original questions in this book`,'TEXTBOOK')}
- ${bookId==='B-1'?`<div class="info-banner"><strong>Edition check:</strong> These original B-1 starter questions were developed against an accessible Edition 3 copy. We found the official Edition 3.5 release but have not inspected its full text yet. Treat this as provisional practice until it has been checked chapter by chapter. <a href="${librarySources.B1}" target="_blank" rel="noopener noreferrer">Official B-1 textbook ↗</a></div>`:''}
+ ${bookId==='B-1'?`<div class="info-banner"><strong>Edition check:</strong> Your Edition 3.5 B-1 textbook has now been received. The 30 original starter questions are still being checked individually against the new edition. Treat this set as preliminary until that review is complete. <a href="${librarySources.B1}" target="_blank" rel="noopener noreferrer">Official B-1 textbook ↗</a></div>`:''}
  <section class="panel"><div class="panel-heading"><div class="section-icon">${icon('book')}</div><div><h2>Book practice</h2><p class="muted">Questions drawn from the chapters in this book</p></div>${statusBadge(qs.length)}</div>
  <div class="actions panel-spaced"><button class="primary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="10" ${qs.length<10?'disabled':''}>10-question quiz</button><button class="secondary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="25" ${qs.length<25?'disabled':''}>25-question quiz</button><button class="secondary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="${qs.length}" ${!qs.length?'disabled':''}>Entire question bank (${qs.length})</button></div>
  ${!qs.length?'<p class="callout">This book has been catalogued, but its question bank has not yet been added.</p>':'<p class="callout">Your quiz order and answer choices are randomized. You will see an explanation after each question.</p>'}</section>
