@@ -35,6 +35,37 @@ body.focus-mode .site-header,body.focus-mode .site-footer{display:none}body.focu
 .paper-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.paper-stat{border:1px solid var(--line);background:var(--panel);padding:14px;border-radius:12px}.paper-stat .paper-number{font-size:14px;font-weight:700}.paper-stat p{color:var(--muted);font-size:12px;margin-top:6px}.paper-stat .mini-bar{height:5px;border-radius:10px;background:#2a3439;margin-top:11px;overflow:hidden}.paper-stat .mini-bar span{display:block;height:100%;background:#4bbf95;border-radius:10px}
 @media(max-width:1000px){.class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.class-grid .class-card:last-child{grid-column:auto}.class-menu-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.class-grid,.class-menu-grid,.paper-summary-grid{grid-template-columns:1fr}.study-tile p{min-height:0}.class-tools a{flex:1}.paper-filter a{flex:1;text-align:center}}
+
+/* Clear score bands and calm, scannable test history */
+.score-pill{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;font-size:12px;font-weight:720;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.score-review{color:#ffb8b8;background:rgba(214,69,82,.15);border-color:rgba(247,110,121,.38)}
+.score-okay{color:#ffe2a2;background:rgba(231,168,54,.13);border-color:rgba(250,203,107,.42)}
+.score-good{color:#9cedc0;background:rgba(45,180,123,.14);border-color:rgba(88,216,148,.38)}
+.grade-legend{display:flex;gap:17px;flex-wrap:wrap;margin:10px 0 20px;color:var(--muted);font-size:12px}
+.grade-legend span{display:flex;align-items:center;gap:8px}.legend-dot{width:9px;height:9px;display:inline-block;border-radius:100%}
+.dot-review{background:#ef747e}.dot-okay{background:#f3c05c}.dot-good{background:#5dd69b}
+.result-score-line{display:flex;align-items:center;gap:16px;margin:10px 0 6px}.result-badge.result-review{color:#ff9ea6}.result-badge.result-okay{color:#f5ca6f}.result-badge.result-good{color:#71e6b2}
+.paper-review-count{margin-top:10px;font-size:11px;color:#91d6b8}.paper-review-count.needs-review{color:#f5a6a6}
+.review-section,.history-section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 18px}
+.review-intro{font-size:13px;color:var(--muted);margin:0 0 17px}
+.review-list,.history-list{display:grid;gap:11px}
+.review-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border:1px solid #653842;background:rgba(152,46,57,.07);border-radius:12px}
+.review-item-info,.history-id{display:flex;align-items:center;gap:12px;min-width:0}.review-item-info h3,.history-id h3{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.review-item-info p,.history-id p{color:var(--muted);font-size:12px;margin-top:4px}
+.history-paper{display:inline-flex;justify-content:center;align-items:center;flex:none;min-width:45px;border-radius:9px;padding:7px 9px;background:#233d39;color:#a3efcf;font-weight:750;font-size:12px}
+.review-item-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.review-open,.review-retry{padding:9px 12px;border:1px solid var(--line);background:#19272a;border-radius:9px;font-weight:650;font-size:12px;color:#ccefe3;white-space:nowrap}
+.review-retry{background:#244d3e;border-color:#438468;color:#ddffee}.review-open:hover,.review-retry:hover{border-color:#6bd5ab}
+.review-empty{display:flex;align-items:center;gap:16px;padding:8px;color:var(--text)}.review-empty h3{font-size:16px}.review-empty p{font-size:13px;color:var(--muted);margin-top:3px}.review-success{width:42px;height:42px;border-radius:50%;background:rgba(42,157,112,.16);color:#7ce0b0;display:grid;place-items:center;flex:none}
+.history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}.history-toolbar h3{font-size:17px}.history-toolbar p{color:var(--muted);font-size:12px}.history-toolbar-actions{display:flex;flex-wrap:wrap;gap:9px}
+.history-entry{border:1px solid var(--line);border-left:3px solid #5b7372;border-radius:12px;padding:15px 18px;background:#152226}.history-entry.status-review{border-left-color:#ef747e}.history-entry.status-okay{border-left-color:#eab75d}.history-entry.status-good{border-left-color:#5dd69b}
+.history-entry-head,.history-entry-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}.history-entry-bottom{padding:13px 0 0 57px}.history-score{display:flex;align-items:baseline;gap:9px;white-space:nowrap}.history-score strong{font-size:22px;letter-spacing:-.4px}.history-score span{color:var(--muted);font-size:12px}
+.history-mini-track{flex:1;height:6px;max-width:220px;background:#29393c;border-radius:10px;overflow:hidden}.history-mini-track span{display:block;height:100%;border-radius:10px;background:#5dd69b}.status-review .history-mini-track span{background:#e56c76}.status-okay .history-mini-track span{background:#eaba62}
+.history-delete{background:transparent;border:1px solid #704146;color:#f0adb2;padding:7px 10px;border-radius:9px;display:inline-flex;align-items:center;gap:7px;font-size:12px}.history-delete svg{width:15px;height:15px}.history-delete:hover,.history-delete-all:hover{background:rgba(212,55,67,.16)}
+.history-delete-all{border:1px solid #914850;background:#4e222b;color:#ffcbcf;border-radius:9px;padding:9px 13px;font-weight:680;font-size:13px}.history-delete-all:disabled{opacity:.4;cursor:default}
+.confirm-backdrop{position:fixed;inset:0;z-index:200;background:rgba(3,9,12,.82);display:grid;place-items:center;padding:20px;backdrop-filter:blur(6px)}
+.confirm-dialog{width:min(100%,460px);padding:30px;background:#182428;border:1px solid #526669;border-radius:20px;box-shadow:0 30px 100px rgba(0,0,0,.5)}
+.confirm-icon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;color:#ffabab;background:rgba(255,97,97,.14);margin-bottom:17px}
+.confirm-dialog h2{font-size:23px;margin-bottom:11px}.confirm-dialog p{font-size:14px;color:#b9c9c9;line-height:1.7}.confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:25px}
+@media(max-width:750px){.review-item,.history-toolbar{align-items:flex-start;flex-direction:column}.review-item-actions{width:100%}.history-toolbar-actions{width:100%}.history-entry-bottom{padding-left:0;flex-wrap:wrap}.history-mini-track{order:2;flex-basis:100%;max-width:none}.history-delete{margin-left:auto}.grade-legend{gap:11px}}
 </style>
 </head>
 <body>
@@ -498,8 +529,8 @@ const $focus=document.querySelector('#focusToggle');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(name)=>`<svg aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}catch(err){console.warn('Saving unavailable',err)}};
-const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return {history:Array.isArray(p.history)?p.history.slice(-300):[],completedChapters:Array.isArray(p.completedChapters)?p.completedChapters:[]}}catch{return {history:[],completedChapters:[]}}};
-let progress=load(),session=null,lastResult=null,searchTerm='';
+const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return {history:Array.isArray(p.history)?p.history:[],completedChapters:Array.isArray(p.completedChapters)?p.completedChapters:[]}}catch{return {history:[],completedChapters:[]}}};
+let progress=load(),session=null,lastResult=null,searchTerm='',pendingDeleteAll=false;
 const classByChapter=chapter=>chapter?.startsWith('A-')?'4A':chapter?.startsWith('B-')?'4B':(chapter||'').split('-C')[0];
 const allQuestions=[...starterQuestions,...Array.from({length:12},(_,i)=>window[`PE_A${i+1}_QUESTIONS`]||[]).flat(),...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat(),...EXAM_IDS.slice(2).flatMap(id=>window['PE_'+id+'_QUESTIONS']||[]),...EXAM_IDS.slice(2).flatMap(id=>[1,2,3].flatMap(i=>window['PE_'+id+'_EXTRA_'+i]||[]))];
 const questionsFor=({classId,bookId,chapterId,paperId})=>allQuestions.filter(q=>{
@@ -511,6 +542,43 @@ const questionsFor=({classId,bookId,chapterId,paperId})=>allQuestions.filter(q=>
 });
 const rand=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const recordExamId=h=>EXAM_IDS.includes(h.classId)?h.classId:classByChapter(h.chapterId);
+const scorePercent=h=>Number(h?.total)>0?Math.round((Number(h.correct)||0)/(Number(h.total)||1)*100):0;
+const scoreLevel=pct=>pct<=65?'review':pct<=74?'okay':'good';
+const scoreName=level=>({review:'Review',okay:'Okay',good:'Good'})[level]||'Review';
+const scorePill=pct=>`<span class="score-pill score-${scoreLevel(pct)}">${scoreName(scoreLevel(pct))}</span>`;
+const testIdentity=h=>{
+ const exam=recordExamId(h),kind=h.kind||'quiz';
+ const target=kind==='chapter'?(h.chapterId||String(h.label||'').split(' chapter quiz')[0]):
+  kind==='book'?(h.bookId||String(h.label||'').split(' book quiz')[0]):
+  kind==='mock'?(h.paperId||exam):String(h.label||'');
+ return exam+'|'+kind+'|'+target;
+};
+const reviewTests=(examId=null)=>{
+ const newest=new Map();
+ progress.history.forEach((h,index)=>{
+  if(examId&&recordExamId(h)!==examId)return;
+  if(!['chapter','book','mock'].includes(h.kind))return;
+  newest.set(testIdentity(h),{h,index});
+ });
+ return [...newest.values()].filter(({h})=>scoreLevel(scorePercent(h))==='review').sort((a,b)=>b.index-a.index);
+};
+const rebuildChapterCompletion=()=>{
+ progress.completedChapters=[...new Set(progress.history.filter(h=>h.kind==='chapter'&&h.chapterId&&scorePercent(h)>65).map(h=>h.chapterId))];
+};
+const testLink=h=>{
+ const exam=recordExamId(h),kind=h.kind;
+ if(kind==='chapter'){
+  const chapter=h.chapterId||String(h.label||'').split(' chapter quiz')[0],book=chapter.split('-C')[0];
+  return '#/class/'+exam+'/book/'+book+'/chapters';
+ }
+ if(kind==='book')return '#/class/'+exam+'/book/'+(h.bookId||String(h.label||'').split(' book quiz')[0])+'/books';
+ return '#/class/'+exam+'/mocks';
+};
+const formatTestDate=raw=>{
+ const date=new Date(raw);
+ return Number.isNaN(date.getTime())?'Unknown date':date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+};
+
 const statSummary=(examId=null)=>{
  const matching=h=>!examId||recordExamId(h)===examId;
  const rows=progress.history.filter(matching);
@@ -581,21 +649,51 @@ function renderMocks(id){const c=catalog[id];if(!c)return notFound();const qs=qu
  <button class="secondary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="25" ${count<25?'disabled':''}>25-question practice</button>
  <button class="secondary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="10" ${count<10?'disabled':''}>Quick 10 questions</button></div>
  <p class="callout">${ready?'Full exam mode hides answers until you finish.': 'More original questions are being added and checked against this paper’s textbook. A 100-question mock unlocks once every chapter has coverage and the question bank is large enough.'}</p></div>`}).join('')}</div></main>`;}
+
 function renderProgress(selectedExam=null){
  const examId=EXAM_IDS.includes(selectedExam)?selectedExam:null;
- const recent=[...progress.history].filter(h=>!examId||recordExamId(h)===examId).reverse();
- const selection=`<div class="paper-filter" aria-label="Filter progress by exam">
+ const entries=progress.history.map((h,index)=>({h,index})).filter(({h})=>!examId||recordExamId(h)===examId).reverse();
+ const reviews=reviewTests(examId);
+ const selection=`<nav class="paper-filter" aria-label="Filter progress by exam">
    <a href="#/progress" class="${examId?'':'active'}">All exams</a>
-   ${EXAM_IDS.map(id=>`<a href="#/progress/${id}" class="${examId===id?'active':''}">${id}</a>`).join('')}</div>`;
- return `<main>${head(examId?examId+' progress':'Study progress',examId?'Only '+examId+' quiz results and exam attempts':'Compare your progress across all six exam papers','YOUR RESULTS')}
+   ${EXAM_IDS.map(id=>`<a href="#/progress/${id}" class="${examId===id?'active':''}">${id}</a>`).join('')}
+ </nav>`;
+ const history=`<div class="history-list">${entries.map(({h,index})=>{
+  const pct=scorePercent(h),level=scoreLevel(pct),type=h.kind==='mock'?'Mock exam':h.kind==='chapter'?'Chapter quiz':'Book quiz';
+  return `<article class="history-entry status-${level}" aria-label="${esc(h.label)} result ${pct} percent">
+    <div class="history-entry-head"><div class="history-id"><span class="history-paper">${esc(recordExamId(h))}</span><div><h3>${esc(h.label)}</h3><p>${type} · ${esc(formatTestDate(h.date))}</p></div></div>
+     ${scorePill(pct)}</div>
+    <div class="history-entry-bottom"><div class="history-score"><strong>${pct}%</strong><span>${Number(h.correct)||0} / ${Number(h.total)||0} correct</span></div>
+    <div class="history-mini-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Test score"><span style="width:${pct}%"></span></div>
+    <button class="history-delete" data-act="delete-test" data-index="${index}" aria-label="Delete ${esc(h.label)} result from ${esc(formatTestDate(h.date))}">${icon('trash')} Delete</button></div>
+  </article>`}).join('')}</div>`;
+ return `<main>${head(examId?examId+' progress':'Study progress',examId?'Results and areas to improve for '+examId:'Compare your progress across all six exam papers','YOUR RESULTS')}
  ${selection}
+ <div class="grade-legend" aria-label="Score categories"><span><i class="legend-dot dot-review"></i> 0–65% · Review</span><span><i class="legend-dot dot-okay"></i> 66–74% · Okay</span><span><i class="legend-dot dot-good"></i> 75–100% · Good</span></div>
  ${statCard(examId)}
- ${sectionHead('Progress by exam','Select any exam to see its own results','chart')}
- <div class="paper-summary-grid">${EXAM_IDS.map(id=>{const st=statSummary(id);return `<a href="#/progress/${id}" class="paper-stat" style="text-decoration:none;color:inherit;border-color:${examId===id?'#54caa1':''}"><div class="paper-number">${id}</div><p>${st.attempts} attempts · ${st.average}% average · ${st.done}/${st.available} chapters passed</p><div class="mini-bar"><span style="width:${st.pct}%"></span></div></a>`}).join('')}</div>
- ${sectionHead(examId?examId+' quiz and exam history':'All quiz and exam attempts',recent.length+' completed attempts in this browser','chart')}
- <div class="panel">${recent.length?`<div style="overflow-x:auto"><table class="history-table"><thead><tr><th>Date</th><th>Exam</th><th>Practice</th><th>Score</th><th>Result</th></tr></thead><tbody>${recent.map(h=>`<tr><td>${esc(new Date(h.date).toLocaleDateString())}</td><td>${esc(recordExamId(h))}</td><td>${esc(h.label)}</td><td>${h.correct}/${h.total} (${Math.round(100*h.correct/h.total)}%)</td><td><span class="${h.correct/h.total>=.65?'score-pass':'score-fail'}">${h.correct/h.total>=.65?'Passed target':'Review'}</span></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty-state">${icon('chart')}<h2>No results${examId?' for '+examId:''} yet</h2><p>Complete a chapter quiz, book quiz, or practice exam and your score will appear here.</p><a href="#/class/${examId||'4A'}" class="primary-btn">Choose a quiz</a></div>`}
- <div class="actions panel-spaced"><button class="secondary-btn" data-act="export">${icon('download')} Export all progress</button><button class="danger-btn" data-act="reset">Clear all results on this device</button></div>
- <p class="callout">Each exam keeps its own attempts and chapter progress, stored in this browser. Export progress to keep a backup. Different devices do not currently sync automatically.</p></div></main>`;
+ ${sectionHead('Progress by exam','Select an exam to focus on its individual results','chart')}
+ <div class="paper-summary-grid">${EXAM_IDS.map(id=>{const st=statSummary(id),due=reviewTests(id).length;return `<a href="#/progress/${id}" class="paper-stat" style="text-decoration:none;color:inherit;border-color:${examId===id?'#54caa1':''}"><div class="paper-number">${id}</div><p>${st.attempts} attempts · ${st.average}% average · ${st.done}/${st.available} chapters passed</p><div class="mini-bar"><span style="width:${st.pct}%"></span></div><div class="paper-review-count ${due?'needs-review':''}">${due?due+' need review':'No outstanding reviews'}</div></a>`}).join('')}</div>
+ ${sectionHead('Areas for review',reviews.length?reviews.length+' quiz'+(reviews.length===1?'':'zes')+' to improve':'No tests currently marked for review','target')}
+ <section class="review-section" aria-label="Tests needing review">
+ ${reviews.length?`<p class="review-intro">Only the latest attempt for each chapter, book or mock exam is shown. Scoring 66% or higher on a retake clears that test from this section.</p>
+ <div class="review-list">${reviews.map(({h,index})=>`<article class="review-item">
+ <div class="review-item-info"><span class="history-paper">${esc(recordExamId(h))}</span><div><h3>${esc(h.label)}</h3><p>Last attempt: ${esc(formatTestDate(h.date))} · ${scorePercent(h)}% · Aim for 66% or higher</p></div></div>
+ <div class="review-item-actions"><a href="${testLink(h)}" class="review-open">Study material</a><button class="review-retry" data-act="retry-test" data-index="${index}">Retake quiz</button></div>
+ </article>`).join('')}</div>`:
+ `<div class="review-empty"><span class="review-success">${icon('check')}</span><div><h3>All caught up</h3><p>No latest quiz results are at 65% or below${examId?' for '+examId:''}. Tests will appear here if they need another attempt.</p></div></div>`}
+ </section>
+ ${sectionHead(examId?examId+' test history':'Test history',entries.length+' saved attempt'+(entries.length===1?'':'s')+' · newest first','chart')}
+ <section class="history-section">
+ <div class="history-toolbar"><div><h3>Completed tests</h3><p>Each attempt is kept, even after you improve your score.</p></div><div class="history-toolbar-actions"><button class="secondary-btn" data-act="export">${icon('download')} Export history</button><button class="history-delete-all" data-act="reset" ${progress.history.length?'':'disabled'}>Delete all history</button></div></div>
+ ${entries.length?history:`<div class="empty-state">${icon('chart')}<h2>No tests completed${examId?' for '+examId:''}</h2><p>Your quiz attempts and scores will show here after you finish one.</p><a href="#/class/${examId||'4A'}" class="primary-btn">Start studying</a></div>`}
+ <p class="callout">History and progress are saved only in this browser. Deleting an individual test also updates completed-chapter statistics if that was the last qualifying attempt. Export a backup before deleting.</p>
+ </section>
+ ${pendingDeleteAll?`<div class="confirm-backdrop"><div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-history-title" aria-describedby="confirm-history-description">
+   <div class="confirm-icon">${icon('info')}</div><h2 id="confirm-history-title">Are you sure you want to proceed?</h2>
+   <p id="confirm-history-description">This will permanently delete all saved test attempts and completed-chapter progress from this browser. This cannot be undone.</p>
+   <div class="confirm-actions"><button class="secondary-btn" data-act="cancel-reset">No, keep my history</button><button class="history-delete-all" data-act="confirm-reset">Yes, delete all</button></div>
+ </div></div>`:''}
+ </main>`;
 }
 function startQuiz(btn){const classId=btn.dataset.class,bookId=btn.dataset.book,chapterId=btn.dataset.chapter,paperId=btn.dataset.paper;
  const kind=btn.dataset.kind,limit=Number(btn.dataset.count),all=questionsFor({classId,bookId,chapterId,paperId});
@@ -642,12 +740,12 @@ function renderQuiz(){if(!session)return `<main><div class="panel empty-state"><
 }
 function resultFromSession(){const correct=session.round.filter((q,i)=>session.selected[i]===q.correct).length,total=session.round.length,pct=Math.round(correct/total*100);
  const result={date:new Date().toISOString(),kind:session.kind,label:session.label,correct,total,chapterId:session.chapterId,classId:session.classId,round:session.round,selected:{...session.selected},pct};
- progress.history.push({date:result.date,kind:result.kind,label:result.label,correct:result.correct,total:result.total,chapterId:result.chapterId,classId:result.classId});
- if(session.kind==='chapter'&&pct>=65&&!progress.completedChapters.includes(session.chapterId))progress.completedChapters.push(session.chapterId);
+ progress.history.push({date:result.date,kind:result.kind,label:result.label,correct:result.correct,total:result.total,chapterId:result.chapterId,classId:result.classId,bookId:session.bookId||null,paperId:session.paperId||null,timed:session.timed});
+ if(session.kind==='chapter'&&pct>65&&!progress.completedChapters.includes(session.chapterId))progress.completedChapters.push(session.chapterId);
  save();lastResult=result;session=null;window.location.hash='#/results';render();scrollTo(0,0);
 }
 function renderResults(){if(!lastResult)return `<main><section class="panel empty-state"><h2>Nothing to review yet</h2><a href="#/study" class="primary-btn">Choose a quiz</a></section></main>`;
- const r=lastResult;return `<main>${head('Quiz results',r.label,'RESULTS')}<section class="panel"><div class="eyebrow">YOUR SCORE</div><div class="result-badge ${r.pct>=65?'':'fail'}">${r.pct}%</div><p class="muted">${r.correct} correct out of ${r.total} questions · ${r.pct>=65?'Passed the 65% practice target':'Below the 65% practice target'}</p><div class="results-grid"><div class="result-box"><strong>${r.total}</strong><small>Total questions</small></div><div class="result-box"><strong>${r.correct}</strong><small>Correct answers</small></div><div class="result-box"><strong>${r.total-r.correct}</strong><small>To review</small></div></div>
+ const r=lastResult,level=scoreLevel(r.pct);return `<main>${head('Quiz results',r.label,'RESULTS')}<section class="panel"><div class="eyebrow">YOUR SCORE</div><div class="result-score-line"><div class="result-badge result-${level}">${r.pct}%</div>${scorePill(r.pct)}</div><p class="muted">${r.correct} correct out of ${r.total} questions · ${level==='review'?'Review this material and aim for 66% or higher':level==='okay'?'Okay — you cleared the review threshold. Aim for 75% next.':'Good work — keep practising to maintain your score.'}</p><div class="results-grid"><div class="result-box"><strong>${r.total}</strong><small>Total questions</small></div><div class="result-box"><strong>${r.correct}</strong><small>Correct answers</small></div><div class="result-box"><strong>${r.total-r.correct}</strong><small>To review</small></div></div>
  <div class="actions"><a href="#/study" class="primary-btn">Choose another quiz</a><a href="#/progress" class="secondary-btn">View study progress</a></div></section>
  ${sectionHead('Answer review','See the right answer and a brief explanation','quiz')}
  <div class="list-items">${r.round.map((q,i)=>{const correct=r.selected[i]===q.correct;return `<div class="panel"><span class="tag ${correct?'ready':'warn'}">${correct?'Correct':'Incorrect'}</span> <span class="subtle">Question ${i+1}</span><h3 style="margin:10px 0">${esc(q.prompt)}</h3><p class="muted">Your answer: ${r.selected[i]===undefined?'Unanswered':esc(q.options[r.selected[i]])}</p><p style="margin-top:5px">Correct answer: <strong>${esc(q.options[q.correct])}</strong></p><p class="callout">${esc(q.explanation)}</p></div>`}).join('')}</div></main>`;}
@@ -671,12 +769,33 @@ document.addEventListener('click',e=>{
  if(act==='export'){
    const data=JSON.stringify({version:1,exportedAt:new Date().toISOString(),progress},null,2),blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='power-engineering-study-progress.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return;
  }
- if(act==='reset'){if(confirm('Clear your saved quiz history and completed chapters on this device?')){progress={history:[],completedChapters:[]};save();render()}return}
+
+ if(act==='retry-test'){
+   const index=Number(el.dataset.index),h=progress.history[index];if(!Number.isInteger(index)||!h)return;
+   const classId=recordExamId(h),kind=h.kind,chapterId=h.chapterId||((kind==='chapter')?String(h.label||'').split(' chapter quiz')[0]:undefined),
+    bookId=h.bookId||((kind==='book')?String(h.label||'').split(' book quiz')[0]:undefined),paperId=kind==='mock'?(h.paperId||classId):undefined;
+   const available=questionsFor({classId,bookId,chapterId,paperId});
+   if(!available.length){alert('No practice questions are available for this test. Open its study section instead.');return}
+   const count=Math.min(Number(h.total)||10,available.length);
+   return startQuiz({dataset:{class:classId,kind,book:bookId,chapter:chapterId,paper:paperId,count:String(count),timed:kind==='mock'?'true':'false'}});
+ }
+ if(act==='delete-test'){
+   const index=Number(el.dataset.index);
+   if(!Number.isInteger(index)||index<0||index>=progress.history.length)return;
+   progress.history.splice(index,1);
+   rebuildChapterCompletion();save();render();return;
+ }
+ if(act==='reset'){pendingDeleteAll=true;render();document.querySelector('[data-act="cancel-reset"]')?.focus();return}
+ if(act==='cancel-reset'){pendingDeleteAll=false;render();return}
+ if(act==='confirm-reset'&&pendingDeleteAll){
+   progress={history:[],completedChapters:[]};lastResult=null;pendingDeleteAll=false;save();render();return;
+ }
+
 });
 // Book filtering is immediate, without resetting the current page or moving scroll position.
 document.addEventListener('input',e=>{if(e.target.id!=='bookSearch')return;searchTerm=e.target.value;const path=(location.hash||'').split('/'),id=path[2];const container=document.getElementById('filteredBooks');if(!container||!catalog[id])return;const found=catalog[id].books.filter(b=>`${b.id} ${b.title}`.toLowerCase().includes(searchTerm.toLowerCase()));container.innerHTML=found.map(b=>bookCard(b,id,path[3])).join('')||'<div class="panel empty-state">No books matched that search.</div>'});
 // Shortcut keys are only active in an open quiz and when not typing in a form control.
-document.addEventListener('keydown',e=>{if(!session||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(['1','2','3','4'].includes(e.key)){const idx=session.index;if(!session.confirmed[idx]){session.selected[idx]=Number(e.key)-1;render()}}if(e.key==='Enter'&&!e.repeat){if(!session.confirmed[session.index]&&session.selected[session.index]!==undefined){session.confirmed[session.index]=true;render()}else if(session.confirmed[session.index]){if(session.index+1<session.round.length){session.index++;render()}else if(Object.keys(session.confirmed).length===session.round.length)resultFromSession()}}});
+document.addEventListener('keydown',e=>{if(pendingDeleteAll&&e.key==='Escape'){pendingDeleteAll=false;render();return}if(!session||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(['1','2','3','4'].includes(e.key)){const idx=session.index;if(!session.confirmed[idx]){session.selected[idx]=Number(e.key)-1;render()}}if(e.key==='Enter'&&!e.repeat){if(!session.confirmed[session.index]&&session.selected[session.index]!==undefined){session.confirmed[session.index]=true;render()}else if(session.confirmed[session.index]){if(session.index+1<session.round.length){session.index++;render()}else if(Object.keys(session.confirmed).length===session.round.length)resultFromSession()}}});
 let ticker=setInterval(()=>{if(!session?.timed)return;const s=quizTimeRemaining();if(s===0){resultFromSession();return;}const el=document.querySelector('#countdown');if(el)el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 $focus.addEventListener('click',()=>{document.body.classList.toggle('focus-mode');try{localStorage.setItem(STORAGE_FOCUS,document.body.classList.contains('focus-mode')?'1':'0')}catch{}});
 try{if(localStorage.getItem(STORAGE_FOCUS)==='1')document.body.classList.add('focus-mode')}catch{}
