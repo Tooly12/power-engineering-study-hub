@@ -95,6 +95,89 @@ const A1_CHAPTERS = [
  'Stress and Strain',
  'Power Transmission'
 ];
+// Fourth Class Part A Edition 3.5 chapter catalog, indexed from the 12 PanGlobal books (A-7 located in the user's saved file library).
+const A_CHAPTERS = {
+  "A-1": [
+    "Introduction to Basic Mechanics",
+    "Forces and Moments",
+    "Simple Machines",
+    "Scalars and Vectors",
+    "Linear Velocity and Acceleration",
+    "Force, Work, Pressure, Power, and Energy",
+    "Friction",
+    "Stress and Strain",
+    "Power Transmission"
+  ],
+  "A-2": [
+    "Introduction to Matter and Chemistry",
+    "Introduction to Thermodynamics",
+    "Introduction to Heat Transfer and Heat Exchangers",
+    "Thermodynamics of Steam"
+  ],
+  "A-3": [
+    "Introduction To Power Engineering",
+    "Jurisdictional Legislation for Power Engineers",
+    "Codes and Standards for Power Engineers and Pressure Vessels"
+  ],
+  "A-4": [
+    "Introduction to Plant Safety",
+    "Plant Safety Programs",
+    "Handling of Dangerous Materials",
+    "Plant Fire Safety",
+    "Fire Extinguishing Methods and Equipment"
+  ],
+  "A-5": [
+    "Introduction to Environment",
+    "Gas and Noise Emissions",
+    "Liquid and Solid Emissions"
+  ],
+  "A-6": [
+    "Energy Plant Construction and Operation Materials",
+    "Introduction to Welding",
+    "Welding and Pressure Vessel Inspection"
+  ],
+  "A-7": [
+    "Introduction to Energy Plant Piping Systems",
+    "Introduction to Energy Plant Valves"
+  ],
+  "A-8": [
+    "Basic Electricity",
+    "Magnetism and Electromagnetism",
+    "Electrical Metering Devices",
+    "Motors and Generators",
+    "Transformers",
+    "Electrical Distribution Circuits"
+  ],
+  "A-9": [
+    "Introduction to Energy Plant Controls and Instrumentation",
+    "Introduction to Process Measurement",
+    "Basic Control and Instrumentation Components",
+    "Introduction to Programmable Controllers",
+    "Electronic Control Systems and Computer Applications",
+    "Electrical Control Systems"
+  ],
+  "A-10": [
+    "Energy Plant Sketching",
+    "Plant Diagrams and Drawings",
+    "Plant Communications"
+  ],
+  "A-11": [
+    "Introduction to Boilers",
+    "Firetube Boilers",
+    "Watertube Boilers",
+    "Electric Boilers",
+    "Special Boiler Designs for Heating Plants",
+    "Differences between Power and Heating Boilers"
+  ],
+  "A-12": [
+    "Combustion",
+    "Fuel Delivery and Firing Systems",
+    "Draft",
+    "Feedwater Systems",
+    "Blowoff and Blowdown Systems",
+    "Boiler Fireside Cleaning Systems"
+  ]
+};
 // Chapter names transcribed from each user's PanGlobal Fourth Class Part B Edition 3.5 PDF table of contents.
 // Source files are not published to GitHub; only the chapter index and original questions appear on this site.
 const B_CHAPTERS = {
@@ -181,7 +264,7 @@ const B_CHAPTERS = {
 const catalog = {
   '4A': {
     name:'Fourth Class — 4A', subtitle:'Part A · 12 textbooks', label:'4A',
-    books:FOURTH_A.map(([id,title])=>({id,title,edition:'3.5',chapters:id==='A-1'?A1_CHAPTERS.map((title,i)=>({id:`A-1-C${i+1}`,num:i+1,title})):[],status:id==='A-1'?'partial':'catalog'})),
+    books:FOURTH_A.map(([id,title])=>({id,title,edition:'3.5',chapters:(A_CHAPTERS[id]||[]).map((title,i)=>({id:`${id}-C${i+1}`,num:i+1,title})),status:id==='A-1'?'partial':'chapters-indexed'})),
     mockPapers:[{id:'4A',label:'4A mock exam',required:100,duration:180}]
   },
   '4B': {
