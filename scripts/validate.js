@@ -20,6 +20,7 @@ const b1=vm.runInContext('B1_STARTER_QUESTIONS',context);
 const extras=[...(context.PE_EXTRA_QUESTIONS||[])];
 for(let i=1;i<=12;i++) extras.push(...(context['PE_A'+i+'_QUESTIONS']||[]));
 for(let i=4;i<=12;i++)extras.push(...(context['PE_B'+i+'_QUESTIONS']||[]));
+for(const id of ['3A1','3A2','3B1','3B2'])extras.push(...(context['PE_'+id+'_QUESTIONS']||[]));
 const all=[...original,...b1,...extras];
 const validChapters=new Set(Object.values(indexed).flatMap(cl=>cl.books.flatMap(b=>b.chapters.map(ch=>ch.id))));
 const bookMap=new Map();
@@ -62,6 +63,53 @@ for(const b of bBooks){
 }
 const bTotal=bBooks.reduce((n,b)=>n+(bookMap.get(b.id)||0),0);
 assert.ok(bTotal>=100,'Not enough 4B questions for a mock exam');
+for(const id of ['3A1','3A2','3B1','3B2']){
+ const paper=indexed[id];
+ assert.ok(paper,'Missing individual Third Class paper '+id);
+ assert.equal(paper.books.length,1,id+' must have one textbook');
+ assert.equal(paper.books[0].chapters.length,15,id+' must index 15 chapters');
+ let bankCount=0;
+ for(const chapter of paper.books[0].chapters){
+  const n=all.filter(q=>q.chapterId===chapter.id).length;
+  assert.ok(n>=3,id+' chapter '+chapter.num+' has fewer than three starter questions ('+n+')');
+  bankCount+=n;
+ }
+ assert.ok(bankCount>=25,id+' must support at least a 25-question practice quiz');
+}
+assert.ok(html.includes('renderClassOverview(id)'),'Missing individual exam study hubs');
+assert.ok(html.includes('renderProgress(path[1])'),'Missing per-exam progress filters');
+assert.ok(html.includes('TEXTBOOK_LINKS'),'Missing verified online textbook links');
+assert.ok(html.includes('EXAM_IDS.map(classCard)'),'Homepage is not showing six exam choices');
+
 assert.ok(html.includes('chapterQuizList')&&html.includes('bookQuizPanel'),'Book/chapter routing separation missing');
 assert.ok(html.includes("mode==='chapters'?")||html.includes("path[4]==='chapters'"),'Separate chapter mode not found');
-console.log('PASS: '+loaded.length+' data scripts, '+all.length+' total questions, '+aTotal+' Part A and '+bTotal+' Part B; 12 books/56 Part A chapters and 12 books/55 Part B chapters covered.');
+
+// Lightweight runtime smoke test for the six exam hubs and their progress pages.
+const panel={innerHTML:''},focus={addEventListener(){}}, listeners={};
+const browserDocument={querySelector(x){if(x==='#app')return panel;if(x==='#focusToggle')return focus;return null},
+ querySelectorAll(){return []},addEventListener(){}};
+const browserWindow={addEventListener(type,fn){listeners[type]=fn},scrollTo(){}};
+const browserLocation={hash:'#/home'};
+const runtime=vm.createContext({window:browserWindow,document:browserDocument,location:browserLocation,
+ localStorage:{getItem(){return null},setItem(){}},setInterval(){return 1},scrollTo(){},console,
+ confirm(){return true},alert(){}});
+// The catalog and data are defined by the earlier script tags; run them in the same runtime context.
+vm.runInContext(inline[0],runtime,{timeout:1000});
+runtime.window.PE_EXTRA_QUESTIONS=context.PE_EXTRA_QUESTIONS||[];
+for(let i=1;i<=12;i++)runtime.window['PE_A'+i+'_QUESTIONS']=context['PE_A'+i+'_QUESTIONS']||[];
+for(let i=4;i<=12;i++)runtime.window['PE_B'+i+'_QUESTIONS']=context['PE_B'+i+'_QUESTIONS']||[];
+for(const id of ['3A1','3A2','3B1','3B2'])runtime.window['PE_'+id+'_QUESTIONS']=context['PE_'+id+'_QUESTIONS']||[];
+vm.runInContext(inline[inline.length-1],runtime,{timeout:5000});
+assert.ok(panel.innerHTML.includes('3B2'),'Homepage missing Third Class 3B2');
+for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
+ browserLocation.hash='#/class/'+id;listeners.hashchange();
+ assert.ok(panel.innerHTML.includes('Chapter quizzes')&&panel.innerHTML.includes('Book quizzes')&&panel.innerHTML.includes('Mock exam'),'Exam hub missing actions: '+id);
+ browserLocation.hash='#/progress/'+id;listeners.hashchange();
+ assert.ok(panel.innerHTML.includes(id+' progress'),'Exam-specific progress view missing: '+id);
+ browserLocation.hash='#/class/'+id+'/chapters';listeners.hashchange();
+ assert.ok(panel.innerHTML.includes('Chapter quizzes'),'Chapter menu failed: '+id);
+ browserLocation.hash='#/class/'+id+'/mocks';listeners.hashchange();
+ assert.ok(panel.innerHTML.includes('100-question exam'),'Mock screen failed: '+id);
+}
+
+console.log('PASS: '+loaded.length+' data scripts, '+all.length+' total questions: '+aTotal+' 4A, '+bTotal+' 4B and '+(all.length-aTotal-bTotal)+' Third Class. 4A/4B + four Third Class papers, 60 Third Class chapters, online textbook links and per-exam progress verified.');
