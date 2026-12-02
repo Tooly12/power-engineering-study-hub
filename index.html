@@ -261,6 +261,84 @@ const B_CHAPTERS = {
     "Common Plant Configurations in Energy-Intensive Industries"
   ]
 };
+// Exact Third Class Edition 3 chapter titles from the four user-uploaded PanGlobal books.
+const THIRD_CHAPTERS = {
+  "3A1": [
+    "Algebraic Operations, Logarithms, and Problem Solving",
+    "Trigonometry",
+    "Mensuration",
+    "Forces and Friction",
+    "Work, Power, Energy: Linear and Angular Motion",
+    "Strength of Materials: Bending of Beams",
+    "Simple Machines, Pressure, Density, and Flow",
+    "Heat, State Change, and Calorimetry",
+    "Thermal Expansion and Heat Transfer",
+    "Steam Properties and Calculations",
+    "Gas Laws and Calculations",
+    "Chemistry Fundamentals",
+    "Metallurgy and Materials",
+    "Corrosion Principles",
+    "Industrial Drawings"
+  ],
+  "3A2": [
+    "Legislation and Codes for Power Engineers",
+    "Code Calculations - ASME Section I",
+    "Fuels, Combustion, and Flue Gas Analysis",
+    "Piping Design, Connections, and Support",
+    "Steam Traps, Water Hammer, and Insulation",
+    "Valves and Actuators",
+    "Electrical Theory and DC Machines",
+    "AC Theory and Machines",
+    "AC Systems, Switchgear, and Safety",
+    "Electrical Calculations",
+    "Control Loops and Strategies",
+    "Instrument and Control Devices",
+    "Distributed and Logic Control",
+    "Safety Management Systems",
+    "Fire Protection Systems"
+  ],
+  "3B1": [
+    "Watertube Boiler Designs",
+    "Special Boiler Designs",
+    "Boiler Construction",
+    "Boiler Heat Transfer Components",
+    "High-Pressure Boiler Fittings",
+    "Burner Designs and Supply Systems",
+    "Boiler Draft and Flue Gas Equipment",
+    "Boiler Control Systems",
+    "Boiler Procedures",
+    "Internal Water Treatment for Boilers",
+    "Boiler Water Pre-treatment",
+    "Pump Designs and Operation",
+    "Pump Head Calculations",
+    "Welding Procedures and Inspection",
+    "Pressure Vessels"
+  ],
+  "3B2": [
+    "Steam Turbine Principles and Design",
+    "Steam Turbine Auxiliaries and Operation",
+    "Turbine Condenser Systems",
+    "Gas Turbine Principles and Designs",
+    "Gas Turbine Auxiliaries and Operation",
+    "Internal Combustion Engines",
+    "Cogeneration Systems and Operation",
+    "Compressor Theory and Designs",
+    "Compressor Auxiliaries and Operation",
+    "Refrigeration Principles and Systems",
+    "Refrigeration Auxiliaries and Operation",
+    "Heat Exchangers and Cooling Towers",
+    "Fired Heaters",
+    "Wastewater Treatment",
+    "Plant Maintenance and Administration"
+  ]
+};
+const EXAM_IDS=['4A','4B','3A1','3A2','3B1','3B2'];
+const TEXTBOOK_LINKS={
+ '3A1':'https://repository.lib.bcit.ca/index.php/islandora/power-engineering-third-class-part-a1',
+ '3A2':'https://repository.lib.bcit.ca/index.php/islandora/power-engineering-third-class-part-a2',
+ '3B1':'https://repository.lib.bcit.ca/index.php/islandora/power-engineering-third-class-part-b1',
+ '3B2':'https://repository.lib.bcit.ca/index.php/islandora/power-engineering-third-class-part-b2'
+};
 const catalog = {
   '4A': {
     name:'Fourth Class — 4A', subtitle:'Part A · 12 textbooks', label:'4A',
@@ -272,16 +350,13 @@ const catalog = {
     books:FOURTH_B.map(([id,title])=>({id,title,edition:'3.5',chapters:(B_CHAPTERS[id]||[]).map((title,i)=>({id:`${id}-C${i+1}`,num:i+1,title})),status:id==='B-1'?'questions-in-review':'chapters-indexed'})),
     mockPapers:[{id:'4B',label:'4B mock exam',required:100,duration:180}]
   },
-  '3': {
-    name:'Third Class', subtitle:'Four separate examination papers', label:'3rd',
-    books:[['3A1','Third Class Part A1'],['3A2','Third Class Part A2'],['3B1','Third Class Part B1'],['3B2','Third Class Part B2']].map(([id,title])=>({id,title,edition:'3.0',chapters:[],status:'catalog'})),
-    mockPapers:[
-      {id:'3A1',label:'3A1 mock exam',required:100,duration:180,formatUnverified:true},
-      {id:'3A2',label:'3A2 mock exam',required:100,duration:180,formatUnverified:true},
-      {id:'3B1',label:'3B1 mock exam',required:100,duration:180,formatUnverified:true},
-      {id:'3B2',label:'3B2 mock exam',required:100,duration:180,formatUnverified:true}
-    ]
-  }
+  ...Object.fromEntries(['3A1','3A2','3B1','3B2'].map(id=>[id,{
+    name:'Third Class — '+id, subtitle:'Part '+id.slice(1)+' · 15 chapters', label:id,
+    books:[{id,title:'Third Class Part '+id.slice(1),edition:'3.0',
+      chapters:THIRD_CHAPTERS[id].map((title,i)=>({id:id+'-C'+(i+1),num:i+1,title})),
+      status:'chapters-indexed'}],
+    mockPapers:[{id,label:id+' mock exam',required:100,duration:180}]
+  }]))
 };
 // Original multiple-choice study questions, checked against the concepts/formulas in:
 // PanGlobal Fourth Class Part A, Unit A-1, Edition 3.5, ch. 1 (pp. 1-1–1-11),
@@ -371,7 +446,7 @@ const icon=(name)=>`<svg aria-hidden="true"><use href="#i-${name}"></use></svg>`
 const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}catch(err){console.warn('Saving unavailable',err)}};
 const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return {history:Array.isArray(p.history)?p.history.slice(-300):[],completedChapters:Array.isArray(p.completedChapters)?p.completedChapters:[]}}catch{return {history:[],completedChapters:[]}}};
 let progress=load(),session=null,lastResult=null,searchTerm='';
-const classByChapter=chapter=>chapter?.startsWith('A-')?'4A':chapter?.startsWith('B-')?'4B':'3';
+const classByChapter=chapter=>chapter?.startsWith('A-')?'4A':chapter?.startsWith('B-')?'4B':(chapter||'').split('-C')[0];
 const allQuestions=[...starterQuestions,...Array.from({length:12},(_,i)=>window[`PE_A${i+1}_QUESTIONS`]||[]).flat(),...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat()];
 const questionsFor=({classId,bookId,chapterId,paperId})=>allQuestions.filter(q=>{
   if(classId&&classByChapter(q.chapterId)!==classId)return false;
@@ -426,12 +501,12 @@ function renderBook(id,bookId,mode='books'){const c=catalog[id],book=c?.books.fi
  ${book.chapters.length?`<div class="list-items">${book.chapters.map(ch=>{const cq=questionsFor({chapterId:ch.id});return `<div class="list-row"><div class="book-number">${ch.num}</div><div class="row-label"><h3>${esc(ch.title)}</h3><p>${cq.length?`${cq.length} practice questions available`:'Chapter questions not added yet'}</p></div><div class="actions">${cq.length?`<button class="primary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-chapter="${ch.id}" data-kind="chapter" data-count="${Math.min(cq.length,20)}">Practice ${icon('arrow')}</button>`:statusBadge(0)}</div></div>`}).join('')}</div>`:`<div class="panel empty-state">${icon('book')}<h2>Chapter list coming next</h2><p>We'll add chapter titles and learning objectives from the source book, then build original multiple-choice questions.</p><a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="${id==='3'?librarySources.third:bookId==='B-1'?librarySources.B1:librarySources.fourth}">View the source collection ↗</a></div>`}
  </div></main>`;}
 function renderMocks(id){const c=catalog[id];if(!c)return notFound();const qs=questionsFor({classId:id});return `<main>${crumb([{text:c.name,href:`#/class/${id}/books`},{text:'Mock exams'}])}${head(`${c.label} mock exams`,`${c.name} · practice under exam-style conditions`,'EXAM PRACTICE')}
- <div class="list-items">${c.mockPapers.map(p=>{const count=questionsFor({classId:id,paperId:p.id}).length;const ready=count>=100 && (id==='3' || (c.books.every(b=>questionsFor({classId:id,bookId:b.id}).length>=25) && c.books.every(b=>b.chapters.every(ch=>questionsFor({chapterId:ch.id}).length>=5))));return `<div class="panel"><div class="panel-heading"><div class="section-icon">${icon('exam')}</div><div><h2>${esc(p.label)}</h2><p class="muted">${p.formatUnverified?'Question count and exam format to verify for this Third Class paper':'100 questions · 180-minute timer · 65% passing target'}</p></div>${ready?'<span class="tag ready">Ready</span>':'<span class="tag neutral">In development</span>'}</div>
+ <div class="list-items">${c.mockPapers.map(p=>{const count=questionsFor({classId:id,paperId:p.id}).length;const ready=count>=100 && c.books.every(b=>questionsFor({classId:id,bookId:b.id}).length>=25) && c.books.every(b=>b.chapters.every(ch=>questionsFor({chapterId:ch.id}).length>=5));return `<div class="panel"><div class="panel-heading"><div class="section-icon">${icon('exam')}</div><div><h2>${esc(p.label)}</h2><p class="muted">100 questions · 180-minute timer · 65% passing target</p></div>${ready?'<span class="tag ready">Ready</span>':'<span class="tag neutral">In development</span>'}</div>
  <div class="progress-label"><span class="muted">${count} practice questions available for this paper</span><strong>${Math.min(100,Math.round(count/100*100))}% of 100-question bank</strong></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,count)}%"></div></div>
- <div class="actions panel-spaced"><button class="primary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="100" data-timed="true" ${!ready||p.formatUnverified?'disabled':''}>Start 100-question exam</button>
+ <div class="actions panel-spaced"><button class="primary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="100" data-timed="true" ${!ready?'disabled':''}>Start 100-question exam</button>
  <button class="secondary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="25" ${count<25?'disabled':''}>25-question practice</button>
  <button class="secondary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="10" ${count<10?'disabled':''}>Quick 10 questions</button></div>
- <p class="callout">${p.formatUnverified?'Third Class exam formats must be checked against the applicable current exam guide before timed mocks are enabled.':ready?'Full exam mode hides the answers until you finish.':'The full 100-question 4A and 4B mocks draw from all available books and include at least one question per indexed chapter. Questions never repeat within an exam.'}</p></div>`}).join('')}</div></main>`;}
+ <p class="callout">${ready?'Full exam mode hides answers until you finish.': 'More original questions are being added and checked against this paper’s textbook. A 100-question mock unlocks once every chapter has coverage and the question bank is large enough.'}</p></div>`}).join('')}</div></main>`;}
 function renderProgress(){const st=statSummary();const recent=[...progress.history].reverse();return `<main>${head('Study progress','Your results and areas to work on','YOUR RESULTS')}${statCard()}
  ${sectionHead('Exam history','All attempts made in this browser','chart')}
  <div class="panel">${recent.length?`<div style="overflow-x:auto"><table class="history-table"><thead><tr><th>Date</th><th>Practice</th><th>Score</th><th>Result</th></tr></thead><tbody>${recent.map(h=>`<tr><td>${esc(new Date(h.date).toLocaleDateString())}</td><td>${esc(h.label)}</td><td>${h.correct}/${h.total} (${Math.round(100*h.correct/h.total)}%)</td><td><span class="${h.correct/h.total>=.65?'score-pass':'score-fail'}">${h.correct/h.total>=.65?'Passed target':'Review'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-state">'+icon('chart')+'<h2>No exam history yet</h2><p>Complete a chapter quiz or quick exam and your results will appear here.</p><a href="#/class/4A/book/A-1" class="primary-btn">Try the starter quiz</a></div>'}
@@ -441,7 +516,7 @@ function startQuiz(btn){const classId=btn.dataset.class,bookId=btn.dataset.book,
  if(!all.length||limit>all.length||limit<1)return;
  
  const selectedQuestions=(()=>{ 
-   if(kind!=='mock'||!['4A','4B'].includes(classId)||limit!==100) return rand(all).slice(0,limit);
+   if(kind!=='mock'||!EXAM_IDS.includes(classId)||limit!==100) return rand(all).slice(0,limit);
    const byChapter=new Map();
    for(const q of all){const group=byChapter.get(q.chapterId)||[];group.push(q);byChapter.set(q.chapterId,group)}
    // Ensure all available chapters get representation in a full exam, then randomly fill remaining spots.
