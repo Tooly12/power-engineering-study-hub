@@ -255,6 +255,15 @@ const librarySources = {
 
 </script>
   <script src="data/b2_b3_questions.js"></script>
+  <script src="data/b4_questions.js"></script>
+  <script src="data/b5_questions.js"></script>
+  <script src="data/b6_questions.js"></script>
+  <script src="data/b7_questions.js"></script>
+  <script src="data/b8_questions.js"></script>
+  <script src="data/b9_questions.js"></script>
+  <script src="data/b10_questions.js"></script>
+  <script src="data/b11_questions.js"></script>
+  <script src="data/b12_questions.js"></script>
   <script>
 (() => {
 'use strict';
@@ -268,7 +277,7 @@ const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}c
 const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return {history:Array.isArray(p.history)?p.history.slice(-300):[],completedChapters:Array.isArray(p.completedChapters)?p.completedChapters:[]}}catch{return {history:[],completedChapters:[]}}};
 let progress=load(),session=null,lastResult=null,searchTerm='';
 const classByChapter=chapter=>chapter?.startsWith('A-')?'4A':chapter?.startsWith('B-')?'4B':'3';
-const allQuestions=[...starterQuestions,...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[])];
+const allQuestions=[...starterQuestions,...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat()];
 const questionsFor=({classId,bookId,chapterId,paperId})=>allQuestions.filter(q=>{
   if(classId&&classByChapter(q.chapterId)!==classId)return false;
   if(bookId&&q.chapterId.split('-C')[0]!==bookId)return false;
@@ -303,7 +312,7 @@ const statCard=()=>{const st=statSummary();return `<section class="panel" aria-l
 function renderHome(){return `<main>${head('Power Engineering Study Hub','Your personal exam preparation dashboard','WELCOME BACK')}${statCard()}
  ${sectionHead('Choose a class','Choose your certification level to start studying')}
  <div class="class-grid">${['4A','4B','3'].map(classCard).join('')}</div>
- <div class="info-banner">${icon('info')} <strong>Build status:</strong> All 12 Fourth Class Part B Edition 3.5 textbook chapter indexes are now in place (55 chapters), based on uploaded textbooks. Practice questions now cover <strong>4A → A-1 → Chapters 1 and 2</strong> and <strong>4B → B-1, B-2, and B-3</strong>. All 55 Part B chapters are indexed. More original questions are being developed for B-4 through B-12. Full 100-question mock exams unlock once enough reviewed questions exist.</div></main>`;}
+ <div class="info-banner">${icon('info')} <strong>Build status:</strong> All 12 Fourth Class Part B Edition 3.5 textbook chapter indexes are now in place (55 chapters), based on uploaded textbooks. Practice questions now cover <strong>4A → A-1 → Chapters 1 and 2</strong> and <strong>4B → B-1, B-2, and B-3</strong>. All 55 Part B chapters are indexed. Original chapter practice questions are available for every B-1 through B-12 chapter. Book quizzes are separate from chapter practice. The 4B mock draws from the complete question bank. Full 100-question mock exams unlock once enough reviewed questions exist.</div></main>`;}
 function renderStudy(){return `<main>${head('Study library','Choose a class and then find a book, chapter quiz or mock exam','STUDY')}${sectionHead('Explore your classes','4A, 4B and separate Third Class papers')}
  <div class="class-grid">${['4A','4B','3'].map(classCard).join('')}</div>
  ${sectionHead('Textbook references','Official open-learning collection links','book')}
@@ -325,8 +334,9 @@ function renderMocks(id){const c=catalog[id];if(!c)return notFound();const qs=qu
  <div class="list-items">${c.mockPapers.map(p=>{const count=questionsFor({classId:id,paperId:p.id}).length;const ready=count>=100 && (id!=='4B' || c.books.every(b=>questionsFor({classId:id,bookId:b.id}).length>=5));return `<div class="panel"><div class="panel-heading"><div class="section-icon">${icon('exam')}</div><div><h2>${esc(p.label)}</h2><p class="muted">${p.formatUnverified?'Question count and exam format to verify for this Third Class paper':'100 questions · 180-minute timer · 65% passing target'}</p></div>${ready?'<span class="tag ready">Ready</span>':'<span class="tag neutral">In development</span>'}</div>
  <div class="progress-label"><span class="muted">${count} practice questions available for this paper</span><strong>${Math.min(100,Math.round(count/100*100))}% of 100-question bank</strong></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,count)}%"></div></div>
  <div class="actions panel-spaced"><button class="primary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="100" data-timed="true" ${!ready||p.formatUnverified?'disabled':''}>Start 100-question exam</button>
- <button class="secondary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="10" ${count<10?'disabled':''}>Quick 10-question exam practice</button></div>
- <p class="callout">${p.formatUnverified?'Third Class exam formats must be checked against the applicable current exam guide before timed mocks are enabled.':ready?'Full exam mode hides the answers until you finish.':'The full 100-question mock stays locked until there are enough distinct questions across all twelve Part B books. We never repeat questions just to reach 100.'}</p></div>`}).join('')}</div></main>`;}
+ <button class="secondary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="25" ${count<25?'disabled':''}>25-question practice</button>
+ <button class="secondary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="10" ${count<10?'disabled':''}>Quick 10 questions</button></div>
+ <p class="callout">${p.formatUnverified?'Third Class exam formats must be checked against the applicable current exam guide before timed mocks are enabled.':ready?'Full exam mode hides the answers until you finish.':'The full 100-question mock unlocks with broad textbook coverage and never repeats a question. A full 4B exam includes at least one question from each of the 55 chapters.'}</p></div>`}).join('')}</div></main>`;}
 function renderProgress(){const st=statSummary();const recent=[...progress.history].reverse();return `<main>${head('Study progress','Your results and areas to work on','YOUR RESULTS')}${statCard()}
  ${sectionHead('Exam history','All attempts made in this browser','chart')}
  <div class="panel">${recent.length?`<div style="overflow-x:auto"><table class="history-table"><thead><tr><th>Date</th><th>Practice</th><th>Score</th><th>Result</th></tr></thead><tbody>${recent.map(h=>`<tr><td>${esc(new Date(h.date).toLocaleDateString())}</td><td>${esc(h.label)}</td><td>${h.correct}/${h.total} (${Math.round(100*h.correct/h.total)}%)</td><td><span class="${h.correct/h.total>=.65?'score-pass':'score-fail'}">${h.correct/h.total>=.65?'Passed target':'Review'}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-state">'+icon('chart')+'<h2>No exam history yet</h2><p>Complete a chapter quiz or quick exam and your results will appear here.</p><a href="#/class/4A/book/A-1" class="primary-btn">Try the starter quiz</a></div>'}
@@ -334,7 +344,17 @@ function renderProgress(){const st=statSummary();const recent=[...progress.histo
 function startQuiz(btn){const classId=btn.dataset.class,bookId=btn.dataset.book,chapterId=btn.dataset.chapter,paperId=btn.dataset.paper;
  const kind=btn.dataset.kind,limit=Number(btn.dataset.count),all=questionsFor({classId,bookId,chapterId,paperId});
  if(!all.length||limit>all.length||limit<1)return;
- const round=rand(all).slice(0,limit).map(q=>{
+ 
+ const selectedQuestions=(()=>{ 
+   if(kind!=='mock'||classId!=='4B'||limit!==100) return rand(all).slice(0,limit);
+   const byChapter=new Map();
+   for(const q of all){const group=byChapter.get(q.chapterId)||[];group.push(q);byChapter.set(q.chapterId,group)}
+   // Ensure all available chapters get representation in a full exam, then randomly fill remaining spots.
+   const minimum=[...byChapter.values()].map(group=>rand(group)[0]);
+   const used=new Set(minimum.map(q=>q.id));
+   return rand([...minimum,...rand(all.filter(q=>!used.has(q.id))).slice(0,Math.max(0,limit-minimum.length))]).slice(0,limit);
+ })();
+ const round=selectedQuestions.map(q=>{
    const opts=rand(q.options.map((text,i)=>({text,correct:i===q.correct})));
    return {...q,options:opts.map(o=>o.text),correct:opts.findIndex(o=>o.correct)};
  });
