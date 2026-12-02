@@ -19,6 +19,22 @@ body.focus-mode .site-header,body.focus-mode .site-footer{display:none}body.focu
 @media(max-width:700px){.wrap{padding-inline:17px}.site-header .nav-inner{flex-wrap:wrap;min-height:65px;gap:8px;padding-block:10px}.brand{width:calc(100% - 50px);font-size:16px}.brand-icon svg{width:27px;height:27px}.brand-text span{display:none}.main-nav{width:100%;order:4;justify-content:space-between}.main-nav a{flex:1;justify-content:center;padding:8px 9px;font-size:13px}.main-nav svg{width:17px;height:17px}.hero{align-items:flex-start}.hero h1{font-size:26px}.hero p{font-size:13px}.hero-end{display:none}main{padding-top:26px}.panel{padding:21px}.class-grid,.grid-two{grid-template-columns:1fr}.class-grid .class-card:last-child{grid-column:auto}.class-card{padding:20px}.stats-grid{margin-top:18px}.stat{padding:7px 5px;display:block}.stat svg{display:none}.stat strong{font-size:22px}.stat span{font-size:10px}.book-card{align-items:flex-start;flex-wrap:wrap}.book-card .secondary-btn{margin-left:auto}.quiz-panel{padding:20px}.result-box{padding:12px}.site-footer{display:block}.site-footer a{display:block;margin-top:9px}.list-row{flex-wrap:wrap}.list-row .actions{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 
+
+/* Exam-based navigation and calm long-session layout */
+.class-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.class-select{display:block;text-decoration:none;color:var(--text);transition:border-color .16s ease, transform .16s ease}
+.class-select:hover{border-color:#62b89d;transform:translateY(-2px)}
+.class-select .class-top{margin-bottom:15px}.class-select .class-top>svg{width:19px;height:19px;margin-left:auto;color:var(--accent)}
+.class-brief{font-size:13px;color:var(--muted);line-height:1.5}.compact-progress{margin:20px 0 9px}.compact-progress strong{font-size:13px}.compact-track{height:6px}
+.class-go{display:flex;align-items:center;justify-content:space-between;color:var(--accent);font-weight:650;font-size:13px;margin-top:22px}.class-go svg{width:17px;height:17px}
+.class-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.study-tile{display:block;border:1px solid var(--line);border-radius:14px;padding:23px 20px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .16s}
+.study-tile:hover{border-color:#5ebda0;background:#1d302e}.study-tile .tile-icon{display:inline-flex;color:var(--accent);margin-bottom:15px}.study-tile .tile-icon svg{width:26px;height:26px}.study-tile h3{font-size:19px;margin-bottom:9px}.study-tile p{color:var(--muted);font-size:13px;line-height:1.6;min-height:66px}.study-tile>span:last-child{display:block;color:var(--accent);font-size:13px;margin-top:16px;font-weight:650}
+.class-tools,.book-resource{display:flex;gap:13px;flex-wrap:wrap;align-items:center}.class-tools{margin-bottom:14px}.book-resource{border:1px solid #285a4c;background:rgba(48,155,124,.08);border-radius:12px;padding:13px 17px;margin:0 0 18px}.book-resource a{color:#91e8c9;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:8px;font-weight:650}.book-resource a svg{width:17px;height:17px}.book-resource span{font-size:12px;color:var(--muted)}
+.paper-filter{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}.paper-filter a{font-size:13px;border-radius:9px;padding:9px 12px;border:1px solid var(--line);color:var(--muted);background:#182429}.paper-filter a.active{border-color:#54caa1;color:#aef8d7;background:#1a382f}
+.paper-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.paper-stat{border:1px solid var(--line);background:var(--panel);padding:14px;border-radius:12px}.paper-stat .paper-number{font-size:14px;font-weight:700}.paper-stat p{color:var(--muted);font-size:12px;margin-top:6px}.paper-stat .mini-bar{height:5px;border-radius:10px;background:#2a3439;margin-top:11px;overflow:hidden}.paper-stat .mini-bar span{display:block;height:100%;background:#4bbf95;border-radius:10px}
+@media(max-width:1000px){.class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.class-grid .class-card:last-child{grid-column:auto}.class-menu-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.class-grid,.class-menu-grid,.paper-summary-grid{grid-template-columns:1fr}.study-tile p{min-height:0}.class-tools a{flex:1}.paper-filter a{flex:1;text-align:center}}
 </style>
 </head>
 <body>
@@ -456,43 +472,63 @@ const questionsFor=({classId,bookId,chapterId,paperId})=>allQuestions.filter(q=>
   return true;
 });
 const rand=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const statSummary=()=>{
- const total=progress.history.reduce((n,h)=>n+(Number(h.total)||0),0);
- const correct=progress.history.reduce((n,h)=>n+(Number(h.correct)||0),0);
- const available=new Set(allQuestions.map(q=>q.chapterId)).size;
- const done=progress.completedChapters.filter(c=>allQuestions.some(q=>q.chapterId===c)).length;
- return {total,correct,average:total?Math.round(correct/total*100):0,available,done,pct:available?Math.round(done/available*100):0};
+const recordExamId=h=>EXAM_IDS.includes(h.classId)?h.classId:classByChapter(h.chapterId);
+const statSummary=(examId=null)=>{
+ const matching=h=>!examId||recordExamId(h)===examId;
+ const rows=progress.history.filter(matching);
+ const total=rows.reduce((n,h)=>n+(Number(h.total)||0),0),correct=rows.reduce((n,h)=>n+(Number(h.correct)||0),0);
+ const availableIds=new Set(allQuestions.filter(q=>!examId||classByChapter(q.chapterId)===examId).map(q=>q.chapterId));
+ const done=progress.completedChapters.filter(ch=>availableIds.has(ch)).length;
+ const mockAttempts=rows.filter(h=>h.kind==='mock');
+ const bestMock=mockAttempts.length?Math.max(...mockAttempts.map(h=>Math.round(100*(Number(h.correct)||0)/(Number(h.total)||1)))):null;
+ return {total,correct,average:total?Math.round(correct/total*100):0,available:availableIds.size,done,pct:availableIds.size?Math.round(done/availableIds.size*100):0,attempts:rows.length,mockAttempts:mockAttempts.length,bestMock};
 };
 const head=(name,desc,eyebrow='YOUR STUDY SPACE')=>`<section class="hero"><div class="hero-icon">${icon('book')}</div><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(name)}</h1><p>${esc(desc)}</p></div><span class="hero-end outline-pill">Independent study project</span></section>`;
 const crumb=(parts)=>`<div class="breadcrumb"><a href="#/home">Home</a>${parts.map(p=>`<span>/</span>${p.href?`<a href="${p.href}">${esc(p.text)}</a>`:`<span>${esc(p.text)}</span>`}`).join('')}</div>`;
 const sectionHead=(label,subtitle,ic='book')=>`<div class="section-heading"><span class="section-icon">${icon(ic)}</span><div><h2>${esc(label)}</h2><p>${esc(subtitle)}</p></div></div>`;
 const statusBadge=(n)=>n>0?`<span class="tag ready">${n} questions ready</span>`:'<span class="tag neutral">Questions being added</span>';
 const classCard=(id)=>{
- const c=catalog[id],has=questionsFor({classId:id}).length;
- return `<article class="class-card"><div class="class-top"><div class="card-icon">${icon('book')}</div><div><h3>${esc(c.label)}</h3><p>${esc(c.subtitle)}</p></div></div>
- <a class="class-action" href="#/class/${id}/chapters">${icon('quiz')}<span>Chapter Quizzes</span>${icon('arrow')}</a>
- <a class="class-action" href="#/class/${id}/books">${icon('book')}<span>Book Quizzes</span>${icon('arrow')}</a>
- <a class="class-action" href="#/class/${id}/mocks">${icon('exam')}<span>Mock Exams</span>${icon('arrow')}</a>
- <div class="callout">${has?`${has} starter questions available`:'Book catalog ready · questions pending'}</div></article>`;
+ const c=catalog[id],stats=statSummary(id),has=questionsFor({classId:id}).length;
+ return `<a class="class-card class-select" href="#/class/${id}" aria-label="Open ${esc(c.name)}">
+  <div class="class-top"><div class="card-icon">${icon('book')}</div><div><h3>${esc(c.label)}</h3><p>${esc(c.subtitle)}</p></div>${icon('arrow')}</div>
+  <div class="class-brief">${c.books.length===1?'One textbook':'12 textbooks'} · ${c.books.reduce((n,b)=>n+b.chapters.length,0)} chapters · ${has} questions</div>
+  <div class="progress-label compact-progress"><span class="muted">Study progress</span><strong>${stats.pct}%</strong></div>
+  <div class="progress-track compact-track"><div class="progress-fill" style="width:${stats.pct}%"></div></div>
+  <div class="class-go">Open ${esc(c.label)} study space ${icon('arrow')}</div></a>`;
 };
-const statCard=()=>{const st=statSummary();return `<section class="panel" aria-label="Your study progress"><div class="panel-heading"><div class="section-icon">${icon('chart')}</div><div><h2>Your study progress</h2><p class="muted">Based on quizzes completed in this browser</p></div></div>
- <div class="progress-label"><span class="muted">Available chapters completed</span><strong>${st.pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${st.pct}%"></div></div>
+const statCard=(examId=null)=>{const st=statSummary(examId);return `<section class="panel" aria-label="Your study progress"><div class="panel-heading"><div class="section-icon">${icon('chart')}</div><div><h2>${examId?esc(examId)+' progress':'Your study progress'}</h2><p class="muted">Saved in this browser${examId?' · this exam only':''}</p></div></div>
+ <div class="progress-label"><span class="muted">Available chapters passed</span><strong>${st.pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${st.pct}%"></div></div>
  <div class="stats-grid"><div class="stat">${icon('quiz')}<div><strong>${st.total}</strong><span>Questions answered</span></div></div><div class="stat">${icon('target')}<div><strong>${st.average}%</strong><span>Average score</span></div></div><div class="stat">${icon('layers')}<div><strong>${st.done} / ${st.available}</strong><span>Available chapters passed</span></div></div></div>
- <div class="note">${icon('info')}Your progress is saved on this device. More chapter quizzes will be added as the question bank grows.</div></section>`};
-function renderHome(){return `<main>${head('Power Engineering Study Hub','Your personal exam preparation dashboard','WELCOME BACK')}${statCard()}
- ${sectionHead('Choose a class','Choose your certification level to start studying')}
- <div class="class-grid">${['4A','4B','3'].map(classCard).join('')}</div>
- <div class="info-banner">${icon('info')} <strong>Build status:</strong> All 12 Fourth Class Part A and Part B Edition 3.5 textbook chapter indexes are available (56 chapters for 4A and 55 for 4B). Practice questions now cover <strong>all twelve 4A textbooks</strong> and <strong>all twelve 4B textbooks</strong>. Book quizzes and chapter quizzes have separate pages; each class has its own randomized 100-question mock examination. These are independent study questions, not official TSSA examination content. Full 100-question mock exams unlock once enough reviewed questions exist.</div></main>`;}
-function renderStudy(){return `<main>${head('Study library','Choose a class and then find a book, chapter quiz or mock exam','STUDY')}${sectionHead('Explore your classes','4A, 4B and separate Third Class papers')}
- <div class="class-grid">${['4A','4B','3'].map(classCard).join('')}</div>
+ <div class="note">${icon('info')}${st.attempts} completed quiz/exam attempts${st.mockAttempts?'. Best mock score: '+st.bestMock+'%':''}. Progress stays on this device unless exported.</div></section>`};
+const textbookUrl=(examId,bookId)=>TEXTBOOK_LINKS[bookId]||(examId==='4A'?librarySources.fourth:examId==='4B'?librarySources.fourth:librarySources.third);
+function renderClassOverview(id){const c=catalog[id];if(!c)return notFound();
+ const link=textbookUrl(id,c.books[0].id),third=['3A1','3A2','3B1','3B2'].includes(id);
+ return `<main>${crumb([{text:c.name}])}${head(c.label+' Study Space',c.name+' · Choose how you want to study','CHOOSE YOUR PRACTICE')}
+ ${statCard(id)}
+ ${sectionHead('Choose your study method','Book and chapter quizzes stay separate, with mock exams in this paper')}
+ <div class="class-menu-grid">
+ <a class="study-tile" href="#/class/${id}/chapters"><span class="tile-icon">${icon('quiz')}</span><h3>Chapter quizzes</h3><p>Practise one specific chapter at a time, with explanations.</p><span>Browse chapters →</span></a>
+ <a class="study-tile" href="#/class/${id}/books"><span class="tile-icon">${icon('book')}</span><h3>Book quizzes</h3><p>Randomized tests using the whole textbook's question bank.</p><span>Browse textbooks →</span></a>
+ <a class="study-tile" href="#/class/${id}/mocks"><span class="tile-icon">${icon('exam')}</span><h3>Mock exam</h3><p>100 questions, three hours and a 65% practice passing target.</p><span>Open exam practice →</span></a></div>
+ ${sectionHead('Study materials','Jump straight to the official free textbook or check your results')}
+ <div class="class-tools"><a class="secondary-btn" href="${link}" target="_blank" rel="noopener noreferrer">${icon('book')} ${third?'Read '+id+' textbook':'Browse free '+id+' textbooks'} ↗</a><a class="secondary-btn" href="#/progress/${id}">${icon('chart')} ${id} progress</a></div>
+ ${third?'<p class="callout">Third Class Edition 3 chapters are indexed from the uploaded textbook. Questions are added and reviewed chapter by chapter; full mock exams unlock only when the bank is ready.</p>':''}</main>`;
+}
+function renderHome(){return `<main>${head('Power Engineering Study Hub','Choose an exam to open its study space','WELCOME BACK')}
+ ${sectionHead('Choose an exam','Start with your class. Book quizzes, chapter quizzes and mock exams are inside.')}
+ <div class="class-grid">${EXAM_IDS.map(classCard).join('')}</div>
+ ${sectionHead('Your overall progress','All six exam papers combined','chart')}${statCard()}
+ <div class="info-banner">${icon('info')} <strong>Study content:</strong> Fourth Class quiz banks are available for both papers. All 60 Third Class Edition 3 chapters have been indexed from the four uploaded books; Third Class question banks are in development. Questions are original study practice, not official TSSA exam questions.</div></main>`;}
+function renderStudy(){return `<main>${head('Study library','Select the exact exam you want to practise','STUDY')}${sectionHead('Explore exam papers','4A, 4B, 3A1, 3A2, 3B1 and 3B2')}
+ <div class="class-grid">${EXAM_IDS.map(classCard).join('')}</div>
  ${sectionHead('Textbook references','Official open-learning collection links','book')}
  <div class="panel"><p class="muted">The catalogs are from BCIT’s official open textbook collection. This site contains only original questions and links to the books; it does not bundle textbook PDFs.</p><div class="guide-links panel-spaced"><a href="${librarySources.fourth}" target="_blank" rel="noopener noreferrer">Fourth Class textbook collection ↗</a><a href="${librarySources.third}" target="_blank" rel="noopener noreferrer">Third Class textbook collection ↗</a></div></div></main>`;}
 function bookCard(c,id,kind){let qs=questionsFor({classId:id,bookId:c.id});return `<div class="book-card"><div class="book-number">${esc(c.id)}</div><div style="flex:1;min-width:0"><h3>${esc(c.title)}</h3><p>Edition ${esc(c.edition)} · ${qs.length} questions ready${c.chapters.length?` · ${c.chapters.length} chapters indexed`:''}</p></div><a class="secondary-btn" href="#/class/${id}/book/${c.id}/${kind==='chapters'?'chapters':'books'}">Open ${icon('arrow')}</a></div>`;}
-function renderBookList(id,view){const c=catalog[id];if(!c)return notFound();const title=view==='chapters'?'Chapter quizzes':'Book quizzes';const filtered=c.books.filter(b=>`${b.id} ${b.title}`.toLowerCase().includes(searchTerm));return `<main>${crumb([{text:c.name,href:`#/class/${id}/books`},{text:title}])}${head(title,`${c.name} · select a textbook to continue`,'STUDY LIBRARY')}
+function renderBookList(id,view){const c=catalog[id];if(!c)return notFound();const title=view==='chapters'?'Chapter quizzes':'Book quizzes';const filtered=c.books.filter(b=>`${b.id} ${b.title}`.toLowerCase().includes(searchTerm));return `<main>${crumb([{text:c.name,href:`#/class/${id}`},{text:title}])}${head(title,`${c.name} · select a textbook to continue`,'STUDY LIBRARY')}
  <div class="control-row"><label for="bookSearch">Find a textbook</label><input id="bookSearch" data-act="search" type="search" placeholder="Search by title or unit (e.g. B-2)" value="${esc(searchTerm)}"></div>
  <div class="list-items" id="filteredBooks">${filtered.map(b=>bookCard(b,id,view)).join('')||'<div class="panel empty-state">No books matched that search.</div>'}</div>
- <div class="info-banner">Part B chapter titles are indexed from all 12 uploaded Edition 3.5 textbooks. More original questions will appear as each chapter is reviewed. Part A and Third Class work remains in progress.</div></main>`;}
-function renderBook(id,bookId,mode='books'){const c=catalog[id],book=c?.books.find(b=>b.id===bookId);if(!book)return notFound();const qs=questionsFor({classId:id,bookId}),chapterCount=book.chapters.filter(ch=>questionsFor({chapterId:ch.id}).length>0).length;return `<main>${crumb([{text:c.name,href:`#/class/${id}/books`},{text:bookId}])}${head(`${book.id} · ${book.title}`,mode==='chapters'?`Chapter quizzes · ${book.chapters.length} chapters · ${chapterCount} with questions`:`Book quizzes · ${qs.length} original questions`,'TEXTBOOK')}
+ <div class="info-banner">Textbook chapters are indexed. A chapter's practice button is shown only when its questions have been added; other chapters are clearly marked as pending.</div></main>`;}
+function renderBook(id,bookId,mode='books'){const c=catalog[id],book=c?.books.find(b=>b.id===bookId);if(!book)return notFound();const qs=questionsFor({classId:id,bookId}),chapterCount=book.chapters.filter(ch=>questionsFor({chapterId:ch.id}).length>0).length;return `<main>${crumb([{text:c.name,href:`#/class/${id}`},{text:bookId}])}${head(`${book.id} · ${book.title}`,mode==='chapters'?`Chapter quizzes · ${book.chapters.length} chapters · ${chapterCount} with questions`:`Book quizzes · ${qs.length} original questions`,'TEXTBOOK')}<div class="book-resource"><a href="${textbookUrl(id,bookId)}" target="_blank" rel="noopener noreferrer">${icon('book')} Open official ${esc(book.id)} textbook ↗</a><span>Edition ${esc(book.edition)} · free online reference</span></div>
  ${bookId==='B-1'?`<div class="info-banner"><strong>Edition check:</strong> Your Edition 3.5 B-1 textbook has now been received. The 30 original starter questions are still being checked individually against the new edition. Treat this set as preliminary until that review is complete. <a href="${librarySources.B1}" target="_blank" rel="noopener noreferrer">Official B-1 textbook ↗</a></div>`:''}
  <section class="panel" id="bookQuizPanel"><div class="panel-heading"><div class="section-icon">${icon('book')}</div><div><h2>Book quizzes</h2><p class="muted">Questions drawn from the chapters in this book</p></div>${statusBadge(qs.length)}</div>
  <div class="actions panel-spaced"><button class="primary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="10" ${qs.length<10?'disabled':''}>10-question quiz</button><button class="secondary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="25" ${qs.length<25?'disabled':''}>25-question quiz</button><button class="secondary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="${qs.length}" ${!qs.length?'disabled':''}>Entire question bank (${qs.length})</button></div>
@@ -500,7 +536,7 @@ function renderBook(id,bookId,mode='books'){const c=catalog[id],book=c?.books.fi
  <div id="chapterQuizList">${sectionHead('Chapter quizzes',`${book.chapters.length?`${book.chapters.length} chapters indexed · ${chapterCount} with questions`:'Chapter index will be added after reviewing the book'}`,'quiz')}
  ${book.chapters.length?`<div class="list-items">${book.chapters.map(ch=>{const cq=questionsFor({chapterId:ch.id});return `<div class="list-row"><div class="book-number">${ch.num}</div><div class="row-label"><h3>${esc(ch.title)}</h3><p>${cq.length?`${cq.length} practice questions available`:'Chapter questions not added yet'}</p></div><div class="actions">${cq.length?`<button class="primary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-chapter="${ch.id}" data-kind="chapter" data-count="${Math.min(cq.length,20)}">Practice ${icon('arrow')}</button>`:statusBadge(0)}</div></div>`}).join('')}</div>`:`<div class="panel empty-state">${icon('book')}<h2>Chapter list coming next</h2><p>We'll add chapter titles and learning objectives from the source book, then build original multiple-choice questions.</p><a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="${id==='3'?librarySources.third:bookId==='B-1'?librarySources.B1:librarySources.fourth}">View the source collection ↗</a></div>`}
  </div></main>`;}
-function renderMocks(id){const c=catalog[id];if(!c)return notFound();const qs=questionsFor({classId:id});return `<main>${crumb([{text:c.name,href:`#/class/${id}/books`},{text:'Mock exams'}])}${head(`${c.label} mock exams`,`${c.name} · practice under exam-style conditions`,'EXAM PRACTICE')}
+function renderMocks(id){const c=catalog[id];if(!c)return notFound();const qs=questionsFor({classId:id});return `<main>${crumb([{text:c.name,href:`#/class/${id}`},{text:'Mock exams'}])}${head(`${c.label} mock exams`,`${c.name} · practice under exam-style conditions`,'EXAM PRACTICE')}
  <div class="list-items">${c.mockPapers.map(p=>{const count=questionsFor({classId:id,paperId:p.id}).length;const ready=count>=100 && c.books.every(b=>questionsFor({classId:id,bookId:b.id}).length>=25) && c.books.every(b=>b.chapters.every(ch=>questionsFor({chapterId:ch.id}).length>=5));return `<div class="panel"><div class="panel-heading"><div class="section-icon">${icon('exam')}</div><div><h2>${esc(p.label)}</h2><p class="muted">100 questions · 180-minute timer · 65% passing target</p></div>${ready?'<span class="tag ready">Ready</span>':'<span class="tag neutral">In development</span>'}</div>
  <div class="progress-label"><span class="muted">${count} practice questions available for this paper</span><strong>${Math.min(100,Math.round(count/100*100))}% of 100-question bank</strong></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,count)}%"></div></div>
  <div class="actions panel-spaced"><button class="primary-btn" data-act="start" data-class="${id}" data-paper="${p.id}" data-kind="mock" data-count="100" data-timed="true" ${!ready?'disabled':''}>Start 100-question exam</button>
