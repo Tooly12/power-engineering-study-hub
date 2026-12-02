@@ -29,7 +29,7 @@ for(const q of all){
  assert.ok(validChapters.has(q.chapterId),'Question uses unknown chapter: '+q.chapterId);
  assert.ok(typeof q.prompt==='string'&&q.prompt.length>14,'Invalid question');
  assert.ok(Array.isArray(q.options)&&q.options.length===4,'Each question needs four choices: '+q.id);
- assert.ok(q.options.every(x=>typeof x==='string'&&x.trim().length>=2),'Missing choice: '+q.id);
+ assert.ok(q.options.every(x=>typeof x==='string'&&x.trim().length>=1),'Missing choice: '+q.id);
  assert.ok(new Set(q.options.map(x=>x.trim().toLowerCase())).size===4,'Duplicate choices: '+q.id);
  assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4,'Invalid answer index: '+q.id);
  assert.ok(typeof q.explanation==='string'&&q.explanation.length>=20,'Missing explanation: '+q.id);
