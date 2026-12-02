@@ -86,6 +86,7 @@ body.focus-mode .site-header,body.focus-mode .site-footer{display:none}body.focu
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A8 8 0 0 1 9 4a9 9 0 1 0 11 11Z"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 4h4m-8 3 1 14h10l1-14M10 11v6m4-6v6"/></symbol>
   </svg>
   <header class="site-header">
     <div class="nav-inner wrap">
@@ -529,7 +530,7 @@ const $focus=document.querySelector('#focusToggle');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(name)=>`<svg aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}catch(err){console.warn('Saving unavailable',err)}};
-const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return {history:Array.isArray(p.history)?p.history:[],completedChapters:Array.isArray(p.completedChapters)?p.completedChapters:[]}}catch{return {history:[],completedChapters:[]}}};
+const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');const history=Array.isArray(p.history)?p.history:[];const completedChapters=[...new Set(history.filter(h=>h.kind==='chapter'&&h.chapterId&&Number(h.total)>0&&Math.round((Number(h.correct)||0)/Number(h.total)*100)>65).map(h=>h.chapterId))];return {history,completedChapters}}catch{return {history:[],completedChapters:[]}}};
 let progress=load(),session=null,lastResult=null,searchTerm='',pendingDeleteAll=false;
 const classByChapter=chapter=>chapter?.startsWith('A-')?'4A':chapter?.startsWith('B-')?'4B':(chapter||'').split('-C')[0];
 const allQuestions=[...starterQuestions,...Array.from({length:12},(_,i)=>window[`PE_A${i+1}_QUESTIONS`]||[]).flat(),...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat(),...EXAM_IDS.slice(2).flatMap(id=>window['PE_'+id+'_QUESTIONS']||[]),...EXAM_IDS.slice(2).flatMap(id=>[1,2,3].flatMap(i=>window['PE_'+id+'_EXTRA_'+i]||[]))];
@@ -782,7 +783,8 @@ document.addEventListener('click',e=>{
  if(act==='delete-test'){
    const index=Number(el.dataset.index);
    if(!Number.isInteger(index)||index<0||index>=progress.history.length)return;
-   progress.history.splice(index,1);
+   const removed=progress.history.splice(index,1)[0];
+   if(lastResult&&lastResult.date===removed.date&&lastResult.label===removed.label)lastResult=null;
    rebuildChapterCompletion();save();render();return;
  }
  if(act==='reset'){pendingDeleteAll=true;render();document.querySelector('[data-act="cancel-reset"]')?.focus();return}
