@@ -132,4 +132,59 @@ for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
  assert.equal(indexMarkers,100,id+' mock question navigation must contain 100 slots');
  assert.ok(panel.innerHTML.includes('EXAM MODE'),id+' did not enter exam mode');
 }
+
+/* Score bands, review recovery, history deletion and Yes/No bulk confirmation. */
+const today='2026-12-01T20:00:00.000Z';
+const seeded=[
+ {date:today,kind:'chapter',label:'A-1-C1 chapter quiz',chapterId:'A-1-C1',classId:'4A',correct:13,total:20},
+ {date:today,kind:'chapter',label:'A-1-C1 chapter quiz',chapterId:'A-1-C1',classId:'4A',correct:33,total:50},
+ {date:today,kind:'book',label:'A-1 book quiz',bookId:'A-1',classId:'4A',correct:37,total:50},
+ {date:today,kind:'mock',label:'4A exam practice',paperId:'4A',classId:'4A',correct:75,total:100},
+ {date:today,kind:'book',label:'B-2 book quiz',bookId:'B-2',classId:'4B',correct:13,total:20}
+];
+let stored=JSON.stringify({history:seeded,completedChapters:['A-1-C1']});
+const progressView={innerHTML:''},progressClickHandlers={};
+const newDoc={querySelector(sel){if(sel==='#app')return progressView;if(sel==='#focusToggle')return {addEventListener(){}};return null},
+ querySelectorAll(){return []},addEventListener(type,fn){progressClickHandlers[type]=fn}};
+const progressLocation={hash:'#/progress/4A'},progressWindow={location:progressLocation,addEventListener(){},scrollTo(){}};
+const progressRuntime=vm.createContext({window:progressWindow,document:newDoc,location:progressLocation,
+ localStorage:{getItem(key){return key==='pe-study-hub-v1'?stored:null},setItem(key,value){if(key==='pe-study-hub-v1')stored=value}},
+ setInterval(){return 1},scrollTo(){},console,confirm(){throw new Error('Delete-all must use explicit Yes/No UI instead of native confirm')},alert(){}});
+vm.runInContext(inline[0],progressRuntime,{timeout:1000});
+progressWindow.PE_EXTRA_QUESTIONS=context.PE_EXTRA_QUESTIONS||[];
+for(let i=1;i<=12;i++)progressWindow['PE_A'+i+'_QUESTIONS']=context['PE_A'+i+'_QUESTIONS']||[];
+for(let i=4;i<=12;i++)progressWindow['PE_B'+i+'_QUESTIONS']=context['PE_B'+i+'_QUESTIONS']||[];
+for(const id of ['3A1','3A2','3B1','3B2']){progressWindow['PE_'+id+'_QUESTIONS']=context['PE_'+id+'_QUESTIONS']||[];for(let i=1;i<=3;i++)progressWindow['PE_'+id+'_EXTRA_'+i]=context['PE_'+id+'_EXTRA_'+i]||[]}
+vm.runInContext(inline[inline.length-1],progressRuntime,{timeout:5000});
+const clickAction=dataset=>progressClickHandlers.click({target:{closest(){return {dataset}}}});
+const reviewArea=()=>progressView.innerHTML.split('aria-label="Tests needing review"')[1].split('</section>')[0];
+assert.ok(progressView.innerHTML.includes('0–65% · Review'),'Missing red scoring band');
+assert.ok(progressView.innerHTML.includes('66–74% · Okay'),'Missing yellow scoring band');
+assert.ok(progressView.innerHTML.includes('75–100% · Good'),'Missing green scoring band');
+assert.ok(progressView.innerHTML.includes('score-pill score-review'),'65% should be marked Review');
+assert.ok(progressView.innerHTML.includes('score-pill score-okay'),'66% and 74% should be marked Okay');
+assert.ok(progressView.innerHTML.includes('score-pill score-good'),'75% should be marked Good');
+assert.ok(reviewArea().includes('All caught up'),'Retake with 66% must clear earlier review for the same chapter');
+assert.ok(progressView.innerHTML.includes('Delete all history'),'Bulk delete control missing');
+assert.equal((progressView.innerHTML.match(/data-act="delete-test"/g)||[]).length,4,'4A history should retain every attempt');
+
+
+clickAction({act:'delete-test',index:'1'});
+assert.equal(JSON.parse(stored).history.length,4,'Individual deletion must remove exactly one attempt');
+assert.ok(reviewArea().includes('A-1-C1 chapter quiz'),'When the passing retake is deleted, the earlier Review should return');
+assert.ok(!JSON.parse(stored).completedChapters.includes('A-1-C1'),'Removing only qualifying pass must recompute completion');
+clickAction({act:'reset'});
+assert.ok(progressView.innerHTML.includes('Are you sure you want to proceed?'),'Bulk delete needs explicit confirmation');
+assert.ok(progressView.innerHTML.includes('No, keep my history'),'No option must be visible');
+assert.ok(progressView.innerHTML.includes('Yes, delete all'),'Yes option must be visible');
+assert.equal(JSON.parse(stored).history.length,4,'Opening confirmation must not delete records');
+clickAction({act:'cancel-reset'});
+assert.equal(JSON.parse(stored).history.length,4,'Clicking No must preserve history');
+assert.ok(!progressView.innerHTML.includes('Are you sure you want to proceed?'),'Cancel should dismiss modal');
+clickAction({act:'reset'});
+clickAction({act:'confirm-reset'});
+assert.equal(JSON.parse(stored).history.length,0,'Clicking Yes must remove all history');
+assert.equal(JSON.parse(stored).completedChapters.length,0,'Clicking Yes must clear stored completion');
+assert.ok(progressView.innerHTML.includes('No tests completed'),'Empty state should appear after deletion');
+
 console.log('PASS: '+loaded.length+' data scripts, '+all.length+' total questions: '+aTotal+' 4A, '+bTotal+' 4B and '+(all.length-aTotal-bTotal)+' Third Class. All four Third Class papers meet 315-question target, chapter coverage and distinct-concept minimum verified.');
