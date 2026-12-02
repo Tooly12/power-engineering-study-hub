@@ -1,14 +1,14 @@
 /* Validate the published study hub with Node: no external packages required. */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const base=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(base,'index.html'),'utf8');
-const tags=[...html.matchAll(/<script(?:\\s+[^>]*)?>([\\s\\S]*?)<\\/script>/g)];
+const tags=[...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/g)];
 const inline=tags.map(x=>x[1]).filter(x=>x.trim().length);
 assert.ok(inline.length>=2,'Missing inline application scripts');
 for(const [i,source] of inline.entries()) new vm.Script(source,{filename:'inline-'+i+'.js'});
 const context=vm.createContext({});context.window=context;
 vm.runInContext(inline[0],context,{timeout:1000});
 const loaded=[];
-for(const [,src] of html.matchAll(/<script\\s+src="([^"]+)"\\s*><\\/script>/g)){
+for(const [,src] of html.matchAll(/<script\s+src="([^"]+)"\s*><\/script>/g)){
   const file=path.resolve(base,src);assert.ok(file.startsWith(base+path.sep),'External scripts must remain inside repository');
   assert.ok(fs.existsSync(file),'Missing quiz data file: '+src);
   const code=fs.readFileSync(file,'utf8');vm.runInContext(code,context,{filename:src,timeout:2000});
@@ -25,7 +25,7 @@ const bookMap=new Map();
 const seenIds=new Set(),seenPrompts=new Set();
 for(const q of all){
  assert.ok(!seenIds.has(q.id),'Duplicate question ID: '+q.id);seenIds.add(q.id);
- const promptKey=q.prompt.trim().toLowerCase().replace(/\\s+/g,' ');assert.ok(!seenPrompts.has(promptKey),'Duplicate prompt: '+q.prompt);seenPrompts.add(promptKey);
+ const promptKey=q.prompt.trim().toLowerCase().replace(/\s+/g,' ');assert.ok(!seenPrompts.has(promptKey),'Duplicate prompt: '+q.prompt);seenPrompts.add(promptKey);
  assert.ok(validChapters.has(q.chapterId),'Question uses unknown chapter: '+q.chapterId);
  assert.ok(typeof q.prompt==='string'&&q.prompt.length>14,'Invalid question');
  assert.ok(Array.isArray(q.options)&&q.options.length===4,'Each question needs four choices: '+q.id);
@@ -33,7 +33,7 @@ for(const q of all){
  assert.ok(new Set(q.options.map(x=>x.trim().toLowerCase())).size===4,'Duplicate choices: '+q.id);
  assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<4,'Invalid answer index: '+q.id);
  assert.ok(typeof q.explanation==='string'&&q.explanation.length>=20,'Missing explanation: '+q.id);
- const id=q.chapterId.replace(/-C\\d+$/,'');bookMap.set(id,(bookMap.get(id)||0)+1);
+ const id=q.chapterId.replace(/-C\d+$/,'');bookMap.set(id,(bookMap.get(id)||0)+1);
 }
 const bBooks=indexed['4B'].books;
 assert.equal(bBooks.length,12,'12 Fourth Class Part B books expected');
