@@ -463,6 +463,18 @@ const librarySources = {
   <script src="data/a11_questions.js"></script>
   <script src="data/a12_questions.js"></script>
   <script src="data/third_3a1_questions.js"></script>
+  <script src="data/third_3a1_expand_1.js"></script>
+  <script src="data/third_3a1_expand_2.js"></script>
+  <script src="data/third_3a1_expand_3.js"></script>
+  <script src="data/third_3a2_expand_1.js"></script>
+  <script src="data/third_3a2_expand_2.js"></script>
+  <script src="data/third_3a2_expand_3.js"></script>
+  <script src="data/third_3b1_expand_1.js"></script>
+  <script src="data/third_3b1_expand_2.js"></script>
+  <script src="data/third_3b1_expand_3.js"></script>
+  <script src="data/third_3b2_expand_1.js"></script>
+  <script src="data/third_3b2_expand_2.js"></script>
+  <script src="data/third_3b2_expand_3.js"></script>
   <script src="data/third_3a2_questions.js"></script>
   <script src="data/third_3b1_questions.js"></script>
   <script src="data/third_3b2_questions.js"></script>
@@ -489,7 +501,7 @@ const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}c
 const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return {history:Array.isArray(p.history)?p.history.slice(-300):[],completedChapters:Array.isArray(p.completedChapters)?p.completedChapters:[]}}catch{return {history:[],completedChapters:[]}}};
 let progress=load(),session=null,lastResult=null,searchTerm='';
 const classByChapter=chapter=>chapter?.startsWith('A-')?'4A':chapter?.startsWith('B-')?'4B':(chapter||'').split('-C')[0];
-const allQuestions=[...starterQuestions,...Array.from({length:12},(_,i)=>window[`PE_A${i+1}_QUESTIONS`]||[]).flat(),...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat(),...EXAM_IDS.slice(2).flatMap(id=>window['PE_'+id+'_QUESTIONS']||[])];
+const allQuestions=[...starterQuestions,...Array.from({length:12},(_,i)=>window[`PE_A${i+1}_QUESTIONS`]||[]).flat(),...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat(),...EXAM_IDS.slice(2).flatMap(id=>window['PE_'+id+'_QUESTIONS']||[]),...EXAM_IDS.slice(2).flatMap(id=>[1,2,3].flatMap(i=>window['PE_'+id+'_EXTRA_'+i]||[]))];
 const questionsFor=({classId,bookId,chapterId,paperId})=>allQuestions.filter(q=>{
   if(classId&&classByChapter(q.chapterId)!==classId)return false;
   if(bookId&&q.chapterId.split('-C')[0]!==bookId)return false;
@@ -560,7 +572,7 @@ function renderBook(id,bookId,mode='books'){const c=catalog[id],book=c?.books.fi
  <div class="actions panel-spaced"><button class="primary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="10" ${qs.length<10?'disabled':''}>10-question quiz</button><button class="secondary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="25" ${qs.length<25?'disabled':''}>25-question quiz</button><button class="secondary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-kind="book" data-count="${qs.length}" ${!qs.length?'disabled':''}>Entire question bank (${qs.length})</button></div>
  ${!qs.length?'<p class="callout">This book has been catalogued, but its question bank has not yet been added.</p>':'<p class="callout">Your quiz order and answer choices are randomized. You will see an explanation after each question.</p>'}</section>
  <div id="chapterQuizList">${sectionHead('Chapter quizzes',`${book.chapters.length?`${book.chapters.length} chapters indexed · ${chapterCount} with questions`:'Chapter index will be added after reviewing the book'}`,'quiz')}
- ${book.chapters.length?`<div class="list-items">${book.chapters.map(ch=>{const cq=questionsFor({chapterId:ch.id});return `<div class="list-row"><div class="book-number">${ch.num}</div><div class="row-label"><h3>${esc(ch.title)}</h3><p>${cq.length?`${cq.length} practice questions available`:'Chapter questions not added yet'}</p></div><div class="actions">${cq.length?`<button class="primary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-chapter="${ch.id}" data-kind="chapter" data-count="${Math.min(cq.length,20)}">Practice ${icon('arrow')}</button>`:statusBadge(0)}</div></div>`}).join('')}</div>`:`<div class="panel empty-state">${icon('book')}<h2>Chapter list coming next</h2><p>We'll add chapter titles and learning objectives from the source book, then build original multiple-choice questions.</p><a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="${id==='3'?librarySources.third:bookId==='B-1'?librarySources.B1:librarySources.fourth}">View the source collection ↗</a></div>`}
+ ${book.chapters.length?`<div class="list-items">${book.chapters.map(ch=>{const cq=questionsFor({chapterId:ch.id});return `<div class="list-row"><div class="book-number">${ch.num}</div><div class="row-label"><h3>${esc(ch.title)}</h3><p>${cq.length?`${cq.length} practice questions available`:'Chapter questions not added yet'}</p></div><div class="actions">${cq.length?`<button class="primary-btn" data-act="start" data-class="${id}" data-book="${bookId}" data-chapter="${ch.id}" data-kind="chapter" data-count="${Math.min(cq.length,id.startsWith('3')?12:20)}">Practice ${icon('arrow')}</button>`:statusBadge(0)}</div></div>`}).join('')}</div>`:`<div class="panel empty-state">${icon('book')}<h2>Chapter list coming next</h2><p>We'll add chapter titles and learning objectives from the source book, then build original multiple-choice questions.</p><a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="${id==='3'?librarySources.third:bookId==='B-1'?librarySources.B1:librarySources.fourth}">View the source collection ↗</a></div>`}
  </div></main>`;}
 function renderMocks(id){const c=catalog[id];if(!c)return notFound();const qs=questionsFor({classId:id});return `<main>${crumb([{text:c.name,href:`#/class/${id}`},{text:'Mock exams'}])}${head(`${c.label} mock exams`,`${c.name} · practice under exam-style conditions`,'EXAM PRACTICE')}
  <div class="list-items">${c.mockPapers.map(p=>{const count=questionsFor({classId:id,paperId:p.id}).length;const ready=count>=100 && c.books.every(b=>questionsFor({classId:id,bookId:b.id}).length>=25) && c.books.every(b=>b.chapters.every(ch=>questionsFor({chapterId:ch.id}).length>=5));return `<div class="panel"><div class="panel-heading"><div class="section-icon">${icon('exam')}</div><div><h2>${esc(p.label)}</h2><p class="muted">100 questions · 180-minute timer · 65% passing target</p></div>${ready?'<span class="tag ready">Ready</span>':'<span class="tag neutral">In development</span>'}</div>
@@ -589,14 +601,22 @@ function startQuiz(btn){const classId=btn.dataset.class,bookId=btn.dataset.book,
  const kind=btn.dataset.kind,limit=Number(btn.dataset.count),all=questionsFor({classId,bookId,chapterId,paperId});
  if(!all.length||limit>all.length||limit<1)return;
  
- const selectedQuestions=(()=>{ 
-   if(kind!=='mock'||!EXAM_IDS.includes(classId)||limit!==100) return rand(all).slice(0,limit);
+ const selectedQuestions=(()=>{
+   const shuffleGroups=(arr,max)=>{
+     const used=new Set(),chosen=[];
+     for(const q of rand(arr)){const key=q.variantGroup||q.id;if(!used.has(key)){used.add(key);chosen.push(q)}}
+     if(chosen.length>=max)return chosen.slice(0,max);
+     return chosen.concat(rand(arr.filter(q=>!chosen.some(z=>z.id===q.id))).slice(0,max-chosen.length));
+   };
+   if(kind!=='mock'||!EXAM_IDS.includes(classId)||limit!==100) return shuffleGroups(all,limit);
    const byChapter=new Map();
    for(const q of all){const group=byChapter.get(q.chapterId)||[];group.push(q);byChapter.set(q.chapterId,group)}
-   // Ensure all available chapters get representation in a full exam, then randomly fill remaining spots.
-   const minimum=[...byChapter.values()].map(group=>rand(group)[0]);
-   const used=new Set(minimum.map(q=>q.id));
-   return rand([...minimum,...rand(all.filter(q=>!used.has(q.id))).slice(0,Math.max(0,limit-minimum.length))]).slice(0,limit);
+   const chapterIds=rand([...byChapter.keys()]);
+   const base=Math.floor(limit/chapterIds.length),remaining=limit%chapterIds.length;
+   // This yields balanced chapter coverage and at most one variant from each underlying problem.
+   const chosen=chapterIds.flatMap((id,i)=>shuffleGroups(byChapter.get(id),base+(i<remaining?1:0)));
+   if(chosen.length!==limit)throw Error('Mock question bank does not have adequate distinct concepts in every chapter');
+   return rand(chosen);
  })();
  const round=selectedQuestions.map(q=>{
    const opts=rand(q.options.map((text,i)=>({text,correct:i===q.correct})));
