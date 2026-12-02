@@ -440,6 +440,10 @@ const librarySources = {
   <script src="data/a10_questions.js"></script>
   <script src="data/a11_questions.js"></script>
   <script src="data/a12_questions.js"></script>
+  <script src="data/third_3a1_questions.js"></script>
+  <script src="data/third_3a2_questions.js"></script>
+  <script src="data/third_3b1_questions.js"></script>
+  <script src="data/third_3b2_questions.js"></script>
   <script src="data/b2_b3_questions.js"></script>
   <script src="data/b4_questions.js"></script>
   <script src="data/b5_questions.js"></script>
@@ -463,7 +467,7 @@ const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}c
 const load=()=>{try{const p=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');return {history:Array.isArray(p.history)?p.history.slice(-300):[],completedChapters:Array.isArray(p.completedChapters)?p.completedChapters:[]}}catch{return {history:[],completedChapters:[]}}};
 let progress=load(),session=null,lastResult=null,searchTerm='';
 const classByChapter=chapter=>chapter?.startsWith('A-')?'4A':chapter?.startsWith('B-')?'4B':(chapter||'').split('-C')[0];
-const allQuestions=[...starterQuestions,...Array.from({length:12},(_,i)=>window[`PE_A${i+1}_QUESTIONS`]||[]).flat(),...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat()];
+const allQuestions=[...starterQuestions,...Array.from({length:12},(_,i)=>window[`PE_A${i+1}_QUESTIONS`]||[]).flat(),...B1_STARTER_QUESTIONS,...(window.PE_EXTRA_QUESTIONS||[]),...Array.from({length:9},(_,i)=>window[`PE_B${i+4}_QUESTIONS`]||[]).flat(),...EXAM_IDS.slice(2).flatMap(id=>window['PE_'+id+'_QUESTIONS']||[])];
 const questionsFor=({classId,bookId,chapterId,paperId})=>allQuestions.filter(q=>{
   if(classId&&classByChapter(q.chapterId)!==classId)return false;
   if(bookId&&q.chapterId.split('-C')[0]!==bookId)return false;
