@@ -94,6 +94,7 @@ const browserDocument={querySelector(x){if(x==='#app')return panel;if(x==='#focu
  querySelectorAll(){return []},addEventListener(){}};
 const browserWindow={addEventListener(type,fn){listeners[type]=fn},scrollTo(){}};
 const browserLocation={hash:'#/home'};
+browserWindow.location=browserLocation;
 const runtime=vm.createContext({window:browserWindow,document:browserDocument,location:browserLocation,
  localStorage:{getItem(){return null},setItem(){}},setInterval(){return 1},scrollTo(){},console,
  confirm(){return true},alert(){}});
@@ -115,7 +116,20 @@ for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
  browserLocation.hash='#/class/'+id+'/mocks';listeners.hashchange();
  assert.ok(panel.innerHTML.includes('100-question exam'),'Mock screen failed: '+id);
  assert.ok(panel.innerHTML.includes('Start 100-question exam'),'Missing mock launch: '+id);
- assert.ok(!panel.innerHTML.includes('Start 100-question exam</button>'),'Mock launch markup malformed: '+id);
+ const fullExamButton=panel.innerHTML.match(/<button\b[^>]*data-kind="mock"[^>]*data-count="100"[^>]*>/);
+ assert.ok(fullExamButton,'Full mock button missing: '+id);
+ assert.ok(!/\bdisabled\b/.test(fullExamButton[0]),'Full mock remains disabled: '+id);
+}
+
+
+// Execute each full mock to verify that it actually launches and does not repeat an underlying problem.
+for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
+ const mockLaunch="startQuiz({dataset:{class:'"+id+"',paper:'"+id+"',kind:'mock',count:'100',timed:'true'}})";
+ vm.runInContext(mockLaunch,runtime,{timeout:5000});
+ const check=vm.runInContext("({count:session.round.length,chapters:new Set(session.round.map(q=>q.chapterId)).size,concepts:new Set(session.round.map(q=>q.variantGroup||q.id)).size})",runtime);
+ assert.equal(check.count,100,id+' full mock must have 100 questions');
+ assert.equal(check.concepts,100,id+' full mock repeated an underlying question concept');
+ assert.equal(check.chapters,id==='4A'?56:id==='4B'?55:15,id+' mock must include every chapter');
 }
 
 console.log('PASS: '+loaded.length+' data scripts, '+all.length+' total questions: '+aTotal+' 4A, '+bTotal+' 4B and '+(all.length-aTotal-bTotal)+' Third Class. All four Third Class papers meet 315-question target, chapter coverage and distinct-concept minimum verified.');
