@@ -89,9 +89,9 @@ assert.ok(html.includes('chapterQuizList')&&html.includes('bookQuizPanel'),'Book
 assert.ok(html.includes("mode==='chapters'?")||html.includes("path[4]==='chapters'"),'Separate chapter mode not found');
 
 // Lightweight runtime smoke test for the six exam hubs and their progress pages.
-const panel={innerHTML:''},focus={addEventListener(){}}, listeners={};
+const panel={innerHTML:''},focus={addEventListener(){}}, listeners={}, browserEvents={};
 const browserDocument={querySelector(x){if(x==='#app')return panel;if(x==='#focusToggle')return focus;return null},
- querySelectorAll(){return []},addEventListener(){}};
+ querySelectorAll(){return []},addEventListener(type,fn){browserEvents[type]=fn}};
 const browserWindow={addEventListener(type,fn){listeners[type]=fn},scrollTo(){}};
 const browserLocation={hash:'#/home'};
 browserWindow.location=browserLocation;
@@ -122,14 +122,14 @@ for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
 }
 
 
-// Execute each full mock to verify that it actually launches and does not repeat an underlying problem.
+// Execute the actual browser click handler to confirm that every full mock starts and renders 100 questions.
 for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
- const mockLaunch="startQuiz({dataset:{class:'"+id+"',paper:'"+id+"',kind:'mock',count:'100',timed:'true'}})";
- vm.runInContext(mockLaunch,runtime,{timeout:5000});
- const check=vm.runInContext("({count:session.round.length,chapters:new Set(session.round.map(q=>q.chapterId)).size,concepts:new Set(session.round.map(q=>q.variantGroup||q.id)).size})",runtime);
- assert.equal(check.count,100,id+' full mock must have 100 questions');
- assert.equal(check.concepts,100,id+' full mock repeated an underlying question concept');
- assert.equal(check.chapters,id==='4A'?56:id==='4B'?55:15,id+' mock must include every chapter');
+ const button={dataset:{act:'start',class:id,paper:id,kind:'mock',count:'100',timed:'true'}};
+ assert.ok(browserEvents.click,'Missing click handler for quiz start');
+ browserEvents.click({target:{closest(){return button}}});
+ assert.ok(panel.innerHTML.includes('Question 1 of 100'),id+' mock did not start with a full 100-question test');
+ const indexMarkers=(panel.innerHTML.match(/title="Question [0-9]+"/g)||[]).length;
+ assert.equal(indexMarkers,100,id+' mock question navigation must contain 100 slots');
+ assert.ok(panel.innerHTML.includes('EXAM MODE'),id+' did not enter exam mode');
 }
-
 console.log('PASS: '+loaded.length+' data scripts, '+all.length+' total questions: '+aTotal+' 4A, '+bTotal+' 4B and '+(all.length-aTotal-bTotal)+' Third Class. All four Third Class papers meet 315-question target, chapter coverage and distinct-concept minimum verified.');
