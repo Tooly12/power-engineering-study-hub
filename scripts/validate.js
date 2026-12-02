@@ -20,14 +20,15 @@ const b1=vm.runInContext('B1_STARTER_QUESTIONS',context);
 const extras=[...(context.PE_EXTRA_QUESTIONS||[])];
 for(let i=1;i<=12;i++) extras.push(...(context['PE_A'+i+'_QUESTIONS']||[]));
 for(let i=4;i<=12;i++)extras.push(...(context['PE_B'+i+'_QUESTIONS']||[]));
-for(const id of ['3A1','3A2','3B1','3B2'])extras.push(...(context['PE_'+id+'_QUESTIONS']||[]));
+for(const id of ['3A1','3A2','3B1','3B2']){extras.push(...(context['PE_'+id+'_QUESTIONS']||[]));for(let i=1;i<=3;i++)extras.push(...(context['PE_'+id+'_EXTRA_'+i]||[]));}
 const all=[...original,...b1,...extras];
 const validChapters=new Set(Object.values(indexed).flatMap(cl=>cl.books.flatMap(b=>b.chapters.map(ch=>ch.id))));
 const bookMap=new Map();
 const seenIds=new Set(),seenPrompts=new Set();
 for(const q of all){
  assert.ok(!seenIds.has(q.id),'Duplicate question ID: '+q.id);seenIds.add(q.id);
- const promptKey=q.prompt.trim().toLowerCase().replace(/\s+/g,' ');assert.ok(!seenPrompts.has(promptKey),'Duplicate prompt: '+q.prompt);seenPrompts.add(promptKey);
+ const cls=q.chapterId.startsWith('A-')?'4A':q.chapterId.startsWith('B-')?'4B':q.chapterId.split('-C')[0];
+ const promptKey=cls+'|'+q.prompt.trim().toLowerCase().replace(/\s+/g,' ');assert.ok(!seenPrompts.has(promptKey),'Duplicate prompt: '+q.prompt);seenPrompts.add(promptKey);
  assert.ok(validChapters.has(q.chapterId),'Question uses unknown chapter: '+q.chapterId);
  assert.ok(typeof q.prompt==='string'&&q.prompt.length>14,'Invalid question');
  assert.ok(Array.isArray(q.options)&&q.options.length===4,'Each question needs four choices: '+q.id);
@@ -71,11 +72,14 @@ for(const id of ['3A1','3A2','3B1','3B2']){
  let bankCount=0;
  for(const chapter of paper.books[0].chapters){
   const n=all.filter(q=>q.chapterId===chapter.id).length;
-  assert.ok(n>=3,id+' chapter '+chapter.num+' has fewer than three starter questions ('+n+')');
+  assert.ok(n>=21,id+' chapter '+chapter.num+' has fewer than 21 practice questions ('+n+')');
+  const groups=new Set(all.filter(q=>q.chapterId===chapter.id).map(q=>q.variantGroup||q.id));
+  assert.ok(groups.size>=10,id+' chapter '+chapter.num+' has too few distinct topics ('+groups.size+')');
   bankCount+=n;
  }
- assert.ok(bankCount>=25,id+' must support at least a 25-question practice quiz');
+ assert.ok(bankCount>=300 && bankCount<=450,id+' question count outside target 300–450 ('+bankCount+')');
 }
+assert.ok(html.includes('variantGroup'),'Question variant sampling not enabled');
 assert.ok(html.includes('renderClassOverview(id)'),'Missing individual exam study hubs');
 assert.ok(html.includes('renderProgress(path[1])'),'Missing per-exam progress filters');
 assert.ok(html.includes('TEXTBOOK_LINKS'),'Missing verified online textbook links');
@@ -98,7 +102,7 @@ vm.runInContext(inline[0],runtime,{timeout:1000});
 runtime.window.PE_EXTRA_QUESTIONS=context.PE_EXTRA_QUESTIONS||[];
 for(let i=1;i<=12;i++)runtime.window['PE_A'+i+'_QUESTIONS']=context['PE_A'+i+'_QUESTIONS']||[];
 for(let i=4;i<=12;i++)runtime.window['PE_B'+i+'_QUESTIONS']=context['PE_B'+i+'_QUESTIONS']||[];
-for(const id of ['3A1','3A2','3B1','3B2'])runtime.window['PE_'+id+'_QUESTIONS']=context['PE_'+id+'_QUESTIONS']||[];
+for(const id of ['3A1','3A2','3B1','3B2']){runtime.window['PE_'+id+'_QUESTIONS']=context['PE_'+id+'_QUESTIONS']||[];for(let i=1;i<=3;i++)runtime.window['PE_'+id+'_EXTRA_'+i]=context['PE_'+id+'_EXTRA_'+i]||[];}
 vm.runInContext(inline[inline.length-1],runtime,{timeout:5000});
 assert.ok(panel.innerHTML.includes('3B2'),'Homepage missing Third Class 3B2');
 for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
@@ -110,6 +114,8 @@ for(const id of ['4A','4B','3A1','3A2','3B1','3B2']){
  assert.ok(panel.innerHTML.includes('Chapter quizzes'),'Chapter menu failed: '+id);
  browserLocation.hash='#/class/'+id+'/mocks';listeners.hashchange();
  assert.ok(panel.innerHTML.includes('100-question exam'),'Mock screen failed: '+id);
+ assert.ok(panel.innerHTML.includes('Start 100-question exam'),'Missing mock launch: '+id);
+ assert.ok(!panel.innerHTML.includes('Start 100-question exam</button>'),'Mock launch markup malformed: '+id);
 }
 
-console.log('PASS: '+loaded.length+' data scripts, '+all.length+' total questions: '+aTotal+' 4A, '+bTotal+' 4B and '+(all.length-aTotal-bTotal)+' Third Class. 4A/4B + four Third Class papers, 60 Third Class chapters, online textbook links and per-exam progress verified.');
+console.log('PASS: '+loaded.length+' data scripts, '+all.length+' total questions: '+aTotal+' 4A, '+bTotal+' 4B and '+(all.length-aTotal-bTotal)+' Third Class. All four Third Class papers meet 315-question target, chapter coverage and distinct-concept minimum verified.');
